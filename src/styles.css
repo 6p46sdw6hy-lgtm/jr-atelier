@@ -322,3 +322,79 @@ h2 { font-size: clamp(2.1rem, 4vw, 3.3rem); }
   .lightbox-dialog { padding-top: 56px; }
   .lightbox-nav { position: absolute; top: 12px; }
 }
+
+
+/* Filosofía / Manifiesto */
+.manifesto-inner {
+  max-width: 980px;
+  margin: 0 auto;
+}
+.manifesto-quote {
+  margin: 12px 0 28px;
+  padding-left: 24px;
+  border-left: 2px solid var(--gold);
+  font-family: var(--serif);
+  font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+  font-weight: 500;
+  font-style: italic;
+  line-height: 1.22;
+  color: var(--text);
+}
+.manifesto-prose {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-bottom: 36px;
+  color: var(--muted);
+  font-size: 1.02rem;
+  line-height: 1.72;
+}
+.manifesto-prose p {
+  margin: 0;
+}
+.manifesto-pillars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  margin-bottom: 36px;
+}
+.pillar {
+  padding: 22px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.pillar-num {
+  display: inline-block;
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+.pillar h3 {
+  margin: 0 0 8px;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--text);
+}
+.pillar p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+.manifesto-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.manifesto-line {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.45rem;
+  color: var(--gold-2);
+}
