@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="JG Atelier. Relojería a medida con inspiración aeronáutica. Configura caja, esfera y agujas, o pide un modelo hecho. Precio a consultar."
+    />
+    <title>JG Atelier · Relojería a medida</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Outfit:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+
+    <header class="top">
+      <a class="brand" href="#inicio" aria-label="JG Atelier, inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="1" />
+            <path d="M32 4v7M32 53v7M4 32h7M53 32h7" stroke="currentColor" stroke-width="1" />
+            <path d="M18 46 L32 14 L46 46" fill="none" stroke="currentColor" stroke-width="1" />
+            <text x="32" y="40" text-anchor="middle" font-size="16" font-family="Georgia, serif">JG</text>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>JG Atelier</strong>
+          <small>Relojería a medida</small>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Principal">
+        <a href="#configurador">Configurador</a>
+        <a href="#modelos">Modelos</a>
+        <a href="#proceso">Cómo funciona</a>
+        <a href="#pedido">Pedido</a>
+      </nav>
+      <a class="top-phone" id="header-phone" href="tel:+34601008790">+34 601 008 790</a>
+    </header>
+
+    <main id="contenido">
+      <section class="hero" id="inicio">
+        <div class="hero-copy">
+          <p class="eyebrow">Atelier de relojería</p>
+          <h1>Piezas a medida,<br />con pulso de cabina.</h1>
+          <p class="lede">
+            Elige caja, esfera y agujas, o parte de un modelo ya montado.
+            Cada encargo se confirma por WhatsApp o correo. El precio se consulta
+            antes de empezar.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-gold" href="#configurador">Configurar mi reloj</a>
+            <a class="btn btn-ghost" href="#modelos">Ver modelos hechos</a>
+          </div>
+          <p class="hero-price">Precio a consultar</p>
+        </div>
+        <div class="hero-mark" aria-hidden="true">
+          <svg viewBox="0 0 280 280">
+            <circle cx="140" cy="140" r="128" fill="none" stroke="#C8A96E" stroke-width="1" />
+            <circle cx="140" cy="140" r="112" fill="none" stroke="#C8A96E" stroke-opacity="0.45" stroke-width="0.6" />
+            <g stroke="#C8A96E" stroke-width="1">
+              <path d="M140 8v18M140 254v18M8 140h18M254 140h18" />
+              <path d="M46 46l12 12M222 222l12 12M234 46l-12 12M58 222l-12 12" stroke-opacity="0.7" />
+            </g>
+            <g stroke="#E5E7EB" stroke-opacity="0.35" stroke-width="0.6">
+              <path d="M140 28v10M140 242v10M28 140h10M242 140h10" />
+            </g>
+            <path d="M78 188 L140 62 L202 188" fill="none" stroke="#C8A96E" stroke-width="1.2" />
+            <path d="M96 188 H184" stroke="#C8A96E" stroke-width="1" />
+            <circle cx="140" cy="140" r="3" fill="#C8A96E" />
+            <text x="140" y="168" text-anchor="middle" fill="#E5E7EB" font-family="Cormorant Garamond, Georgia, serif" font-size="54">JG</text>
+            <text x="140" y="214" text-anchor="middle" fill="#C8A96E" font-family="Outfit, sans-serif" font-size="11" letter-spacing="4">ATELIER</text>
+          </svg>
+        </div>
+      </section>
+
+      <section class="section" id="configurador">
+        <div class="section-head">
+          <p class="eyebrow">Configurador</p>
+          <h2>Arma tu reloj en cuatro pasos</h2>
+          <p>Caja, esfera y agujas. El resumen queda listo para enviarlo.</p>
+        </div>
+
+        <div class="config-layout">
+          <div class="config-main">
+            <ol class="steps" id="steps">
+              <li><button type="button" data-step="1" class="is-active">1 · Caja</button></li>
+              <li><button type="button" data-step="2">2 · Esfera</button></li>
+              <li><button type="button" data-step="3">3 · Agujas</button></li>
+              <li><button type="button" data-step="4">4 · Resumen</button></li>
+            </ol>
+
+            <div class="panel" id="step-panel">
+              <div class="tabs" id="category-tabs" role="tablist"></div>
+              <div class="option-grid" id="option-grid"></div>
+              <div class="summary-step" id="summary-step" hidden></div>
+            </div>
+
+            <div class="step-nav">
+              <button type="button" class="btn btn-ghost" id="prev-step">Anterior</button>
+              <button type="button" class="btn btn-gold" id="next-step">Siguiente</button>
+            </div>
+          </div>
+
+          <aside class="summary-card" id="summary-card" aria-live="polite">
+            <p class="eyebrow">Tu selección</p>
+            <h3>Resumen</h3>
+            <div id="summary-lines"></div>
+            <p class="price" id="summary-price">Precio a consultar</p>
+            <div class="summary-actions">
+              <button type="button" class="btn btn-gold" id="summary-order">Pedir esta configuración</button>
+              <button type="button" class="btn btn-ghost" id="summary-reset">Empezar de nuevo</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section section-alt" id="modelos">
+        <div class="section-head">
+          <p class="eyebrow">Modelos hechos</p>
+          <h2>Piezas ya montadas</h2>
+          <p>Abre una foto para verla en grande y pide ese modelo con su código.</p>
+        </div>
+        <div class="model-grid" id="model-grid"></div>
+      </section>
+
+      <section class="section" id="proceso">
+        <div class="section-head">
+          <p class="eyebrow">Cómo funciona</p>
+          <h2>Del encargo a la pieza</h2>
+        </div>
+        <ol class="process">
+          <li>
+            <span>01</span>
+            <h3>Elige</h3>
+            <p>Configura caja, esfera y agujas, o señala un modelo hecho con su código.</p>
+          </li>
+          <li>
+            <span>02</span>
+            <h3>Consulta</h3>
+            <p>Envía el resumen por WhatsApp o correo. Te confirmamos disponibilidad y precio.</p>
+          </li>
+          <li>
+            <span>03</span>
+            <h3>Montaje</h3>
+            <p>Cuando aceptas la propuesta, se prepara la pieza a medida y se acuerda la entrega.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="section section-alt" id="pedido">
+        <div class="section-head">
+          <p class="eyebrow">Pedido y contacto</p>
+          <h2>Cuéntanos qué quieres montar</h2>
+          <p>El formulario prepara el mensaje. No hay pago en la web.</p>
+        </div>
+
+        <div class="order-layout">
+          <form class="order-form" id="order-form" novalidate>
+            <label>
+              Nombre
+              <input id="field-name" name="nombre" type="text" autocomplete="name" required />
+            </label>
+            <label>
+              Email
+              <input id="field-email" name="email" type="email" autocomplete="email" />
+            </label>
+            <label>
+              Teléfono / WhatsApp
+              <input id="field-phone" name="telefono" type="tel" autocomplete="tel" />
+            </label>
+            <label class="full">
+              Notas
+              <textarea id="field-notes" name="notas" rows="4" placeholder="Medida de muñeca, acabado, plazo o cualquier detalle."></textarea>
+            </label>
+            <p class="form-hint" id="form-hint">Indica al menos un email o un teléfono para poder responderte.</p>
+            <div class="order-actions">
+              <button type="button" class="btn btn-gold" id="send-whatsapp">Pedir por WhatsApp</button>
+              <button type="button" class="btn btn-ghost" id="send-email">Pedir por email</button>
+              <button type="button" class="btn btn-ghost" id="copy-summary">Copiar resumen</button>
+            </div>
+            <p class="form-status" id="form-status" role="status"></p>
+          </form>
+
+          <aside class="contact-card">
+            <p class="eyebrow">Contacto directo</p>
+            <h3>JG Atelier</h3>
+            <p>Precio a consultar en cada encargo.</p>
+            <a id="contact-whatsapp" href="https://wa.me/34601008790">WhatsApp · +34 601 008 790</a>
+            <a id="contact-phone" href="tel:+34601008790">+34 601 008 790</a>
+            <a id="contact-email" href="mailto:jesusgonalereal@gmail.com">jesusgonalereal@gmail.com</a>
+            <div class="order-preview" id="order-preview"></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>JG Atelier · Relojería a medida · Inspiración aeronáutica</p>
+      <p>
+        <a id="footer-phone" href="tel:+34601008790">+34 601 008 790</a>
+        ·
+        <a id="footer-email" href="mailto:jesusgonalereal@gmail.com">jesusgonalereal@gmail.com</a>
+      </p>
+    </footer>
+
+    <div class="mobile-bar" id="mobile-bar">
+      <button type="button" id="mobile-summary-toggle">Ver resumen</button>
+      <span id="mobile-summary-label">Sin selección</span>
+    </div>
+
+    <div class="lightbox" id="lightbox" hidden>
+      <div class="lightbox-backdrop" data-close-lightbox></div>
+      <div class="lightbox-dialog" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+        <button type="button" class="lightbox-close" data-close-lightbox aria-label="Cerrar">Cerrar</button>
+        <button type="button" class="lightbox-nav prev" id="lightbox-prev" aria-label="Modelo anterior">Anterior</button>
+        <figure>
+          <img id="lightbox-image" alt="" />
+          <figcaption>
+            <p class="eyebrow" id="lightbox-code"></p>
+            <h3 id="lightbox-title"></h3>
+            <p id="lightbox-blurb"></p>
+            <p class="price">Precio a consultar</p>
+            <button type="button" class="btn btn-gold" id="lightbox-order">Pedir este modelo</button>
+          </figcaption>
+        </figure>
+        <button type="button" class="lightbox-nav next" id="lightbox-next" aria-label="Modelo siguiente">Siguiente</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" hidden role="status"></div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
