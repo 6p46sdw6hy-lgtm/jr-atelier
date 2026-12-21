@@ -398,3 +398,24 @@ h2 { font-size: clamp(2.1rem, 4vw, 3.3rem); }
   font-size: 1.45rem;
   color: var(--gold-2);
 }
+
+
+/* Logo JR Atelier y plazo de elaboración */
+.brand-logo-img {
+  width: 44px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+.hero-logo-img {
+  width: min(360px, 85%);
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55));
+}
+.lead-time {
+  margin: -6px 0 14px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}

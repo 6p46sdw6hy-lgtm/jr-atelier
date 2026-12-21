@@ -1,7 +1,7 @@
 /** Configuración del sitio. Cambia estos valores sin tocar el resto del código. */
 export const siteConfig = {
-  brandName: "JG Atelier",
-  brandInitials: "JG",
+  brandName: "JR Atelier",
+  brandInitials: "JR",
   tagline: "Relojería a medida · Inspiración aeronáutica",
   contactEmail: "jesusgonalereal@gmail.com",
   whatsappNumber: "34601008790",
