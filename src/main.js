@@ -53,11 +53,11 @@ const selectedSet = () => (state.mode === "set" ? byId(catalog.cases, state.setI
 const selectedCase = () => (state.mode === "separate" ? byId(catalog.cases, state.caseId) : null);
 const baseCase = () => selectedSet() || selectedCase();
 const selectedBracelet = () => {
+  if (state.braceletId) return byId(BRACELETS, state.braceletId);
   if (state.mode === "set") {
     const s = selectedSet();
     return s ? GENERIC_BRACELETS.find((b) => b.id === s.category) || null : null;
   }
-  if (state.mode === "separate") return byId(BRACELETS, state.braceletId);
   return null;
 };
 const selectedDial = () => byId(catalog.dials, state.dialId);
@@ -182,7 +182,7 @@ function studioStockBezelId(item) {
 
 function studioStrapAsset(bracelet, base) {
   // Si es conjunto del paso 1, derivamos correa exacta del conjunto
-  if (state.mode === "set" && base) {
+  if (state.mode === "set" && base && !state.braceletId) {
     const n = (base.name || "").toLowerCase();
     if (base.category === "caucho") {
       if (/rojo/.test(n)) return { src: STUDIO_BASE + "strap-rubber-black.png", filter: "sepia(1) hue-rotate(-52deg) saturate(7.5) brightness(0.86) contrast(1.08)" };
@@ -383,7 +383,7 @@ function paintWatch(viewer) {
     viewer.append(cr);
   }
 
-  const parts = [base && base.id, state.mode === "separate" && bracelet && bracelet.id, bezel && bezel.id, dial && dial.id, hands && hands.id].filter(Boolean);
+  const parts = [base && base.id, state.braceletId && bracelet && bracelet.id, bezel && bezel.id, dial && dial.id, hands && hands.id].filter(Boolean);
   return parts.length ? (getLang() === "en" ? "Assembly: " : "Montaje: ") + parts.join(" + ") : t("Vista previa del montaje");
 }
 
@@ -517,7 +517,7 @@ function renderTabs() {
     catalog.caseCategories.filter((c) => c.id !== "solo").forEach((c) => {
       els.tabs.append(tabButton(c.label, c.id === state.setCategory, () => { state.setCategory = c.id; render(); }));
     });
-  } else if (s === 4 && !(state.mode === "set" && selectedSet())) {
+  } else if (s === 4) {
     (catalog.braceletCategories || []).forEach((c) => {
       els.tabs.append(tabButton(t(c.label), c.id === state.braceletCategory, () => { state.braceletCategory = c.id; render(); }));
     });
@@ -597,30 +597,20 @@ function renderOptions() {
 
   if (s === 4) {
     if (state.mode === "set" && selectedSet()) {
-      const b = selectedBracelet();
-      note((getLang() === "en" ? "The bracelet is included in the chosen set" : "El brazalete va incluido en el conjunto elegido") + (b ? " (" + t(b.name) + ")" : "") + ". " + t("Si quieres otro brazalete, elige una caja sola en el paso 2 y después el brazalete aquí."));
-      const card = document.createElement("div");
-      card.className = "included-card";
-      const img = document.createElement("img");
-      img.src = selectedSet().image;
-      img.alt = "";
-      const div = document.createElement("div");
-      const strong = document.createElement("strong");
-      strong.textContent = t(b ? b.name : "Brazalete") + " " + t("incluido");
-      const small = document.createElement("small");
-      small.textContent = t("Conjunto") + " " + selectedSet().name + " · " + selectedSet().id;
-      div.append(strong, small);
-      card.append(img, div);
-      els.grid.append(card);
-      return;
+      note(getLang() === "en"
+        ? "Your set includes its default bracelet, or you can pick any other bracelet or strap below."
+        : "Tu conjunto incluye su brazalete de serie, o puedes elegir aquí cualquier otro brazalete o correa.");
+    } else {
+      note(state.caseId
+        ? t("Elige el brazalete o la correa para tu caja: Jubilee, Caucho o Cuero.")
+        : t("Elige el brazalete o la correa (Jubilee, Caucho o Cuero). Si aún no has elegido caja, hazlo en el paso 1 (conjunto) o en el paso 2 (caja sola)."));
     }
-    note(state.caseId
-      ? t("Elige el brazalete o la correa para tu caja: Jubilee, Caucho o Cuero.")
-      : t("Elige el brazalete o la correa (Jubilee, Caucho o Cuero). Si aún no has elegido caja, hazlo en el paso 1 (conjunto) o en el paso 2 (caja sola)."));
     BRACELETS.filter((b) => !b.category || b.category === state.braceletCategory).forEach((b) => {
-      els.grid.append(optionButton(b, state.mode === "separate" && state.braceletId === b.id, () => {
-        state.mode = "separate";
-        state.setId = null;
+      els.grid.append(optionButton(b, state.braceletId === b.id, () => {
+        if (state.mode !== "set") {
+          state.mode = "separate";
+          state.setId = null;
+        }
         state.braceletId = b.id;
         customOrder();
         render();
@@ -724,7 +714,7 @@ function buildSummaryFragment() {
   const bz = selectedBezel();
   if (bz) wrap.append(line("Bisel", bz));
   else wrap.append(line("Bisel", base ? { id: base.id, name: t("Bisel de la caja (incluido)"), image: base.image } : null, "Incluido en la caja"));
-  if (state.mode !== "set") wrap.append(line("Brazalete", selectedBracelet()));
+  if (state.mode !== "set" || state.braceletId) wrap.append(line("Brazalete", selectedBracelet()));
   wrap.append(line("Esfera", selectedDial()));
   wrap.append(line("Agujas", selectedHands()));
   return wrap;
@@ -882,7 +872,8 @@ function orderSummaryText() {
   } else {
     if (state.mode === "set") {
       const b = selectedBracelet();
-      lines.push(t("Caja y brazalete (conjunto)") + ": " + ref(selectedSet()) + (b ? " · " + t(b.name) : ""));
+      lines.push(t("Caja y brazalete (conjunto)") + ": " + ref(selectedSet()));
+      if (b) lines.push(t("Brazalete") + ": " + t(b.name) + (b.image ? " (" + b.id + ")" : ""));
     } else {
       lines.push(t("Caja") + ": " + ref(selectedCase()));
       const b = selectedBracelet();
