@@ -468,3 +468,21 @@ h2 { font-size: clamp(2.1rem, 4vw, 3.3rem); }
   .viewer-panel .eyebrow { display: none; }
   .config-main { width: 100%; }
 }
+
+/* EKO-47 */
+.lang-switch { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; margin-right: 14px; color: var(--muted); font-size: .85rem; }
+.lang-switch button { background: none; border: 1px solid transparent; color: var(--muted); font: inherit; font-weight: 600; letter-spacing: .06em; padding: 4px 7px; border-radius: 6px; cursor: pointer; }
+.lang-switch button.is-active { color: var(--gold-2); border-color: var(--line); }
+.top { display: flex; align-items: center; }
+.calibre-strip { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 18px 0 4px; }
+.calibre-strip > strong { color: var(--gold-2); text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; width: 100%; }
+.calibre-strip span { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: rgba(200,169,110,.08); display: flex; flex-direction: column; }
+.calibre-strip b { color: var(--gold-2); font-size: 1rem; }
+.calibre-strip small { color: var(--muted); font-size: .75rem; }
+.watch-viewer .layer-hands { z-index: 3; pointer-events: none; overflow: visible; }
+.watch-viewer .viewer-layer { transform-box: border-box; }
+.viewer-hands { flex-wrap: wrap; color: #1d1f23; }
+.viewer-hands strong { color: #111; }
+.viewer-hands small { display: block; color: #2b2f36; font-weight: 500; }
+.viewer-hands > div { min-width: 0; }
+@media (max-width: 900px) { .lang-switch { margin-left: auto; margin-right: 8px; } .top-phone { font-size: .85rem; } }

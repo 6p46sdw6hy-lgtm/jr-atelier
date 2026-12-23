@@ -1507,5 +1507,754 @@ export const catalog = {
       "id": "varios",
       "label": "Varios"
     }
+  ],
+  "bezels": [
+    {
+      "id": "BISEL-01",
+      "name": "Bisel 01",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-01.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-02",
+      "name": "Bisel 02",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-02.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-03",
+      "name": "Bisel 03",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-03.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-04",
+      "name": "Bisel 04",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-04.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-05",
+      "name": "Bisel 05",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-05.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-06",
+      "name": "Bisel 06",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-06.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-07",
+      "name": "Bisel 07",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-07.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-08",
+      "name": "Bisel 08",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-08.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-09",
+      "name": "Bisel 09",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-09.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-10",
+      "name": "Bisel 10",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-10.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-11",
+      "name": "Bisel 11",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-11.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-12",
+      "name": "Bisel 12",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-12.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-13",
+      "name": "Bisel 13",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-13.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-14",
+      "name": "Bisel 14",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-14.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-15",
+      "name": "Bisel 15",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-15.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-16",
+      "name": "Bisel 16",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-16.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-17",
+      "name": "Bisel 17",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-17.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-18",
+      "name": "Bisel 18",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-18.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-19",
+      "name": "Bisel 19",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-19.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-20",
+      "name": "Bisel 20",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-20.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-21",
+      "name": "Bisel 21",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-21.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-22",
+      "name": "Bisel 22",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-22.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-23",
+      "name": "Bisel 23",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-23.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-24",
+      "name": "Bisel 24",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-24.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-25",
+      "name": "Bisel 25",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-25.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-26",
+      "name": "Bisel 26",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-26.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-27",
+      "name": "Bisel 27",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-27.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-28",
+      "name": "Bisel 28",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-28.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-29",
+      "name": "Bisel 29",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-29.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-30",
+      "name": "Bisel 30",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-30.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-31",
+      "name": "Bisel 31",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-31.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-32",
+      "name": "Bisel 32",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-32.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-33",
+      "name": "Bisel 33",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-33.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-34",
+      "name": "Bisel 34",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-34.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-35",
+      "name": "Bisel 35",
+      "category": "insertos",
+      "image": "./media/bezels/BISEL-35.webp",
+      "source": "pptx image1"
+    },
+    {
+      "id": "BISEL-36",
+      "name": "Bisel 36",
+      "category": "submariner",
+      "image": "./media/bezels/BISEL-36.webp",
+      "source": "pptx image2"
+    },
+    {
+      "id": "BISEL-37",
+      "name": "Bisel 37",
+      "category": "submariner",
+      "image": "./media/bezels/BISEL-37.webp",
+      "source": "pptx image2"
+    },
+    {
+      "id": "BISEL-38",
+      "name": "Bisel 38",
+      "category": "submariner",
+      "image": "./media/bezels/BISEL-38.webp",
+      "source": "pptx image2"
+    },
+    {
+      "id": "BISEL-39",
+      "name": "Bisel 39",
+      "category": "submariner",
+      "image": "./media/bezels/BISEL-39.webp",
+      "source": "pptx image2"
+    },
+    {
+      "id": "BISEL-40",
+      "name": "Bisel 40",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-40.webp",
+      "source": "pptx image3"
+    },
+    {
+      "id": "BISEL-41",
+      "name": "Bisel 41",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-41.webp",
+      "source": "pptx image3"
+    },
+    {
+      "id": "BISEL-42",
+      "name": "Bisel 42",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-42.webp",
+      "source": "pptx image3"
+    },
+    {
+      "id": "BISEL-43",
+      "name": "Bisel 43",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-43.webp",
+      "source": "pptx image3"
+    },
+    {
+      "id": "BISEL-44",
+      "name": "Bisel 44",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-44.webp",
+      "source": "pptx image3"
+    },
+    {
+      "id": "BISEL-45",
+      "name": "Bisel 45",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-45.webp",
+      "source": "pptx image3"
+    },
+    {
+      "id": "BISEL-46",
+      "name": "Bisel 46",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-46.webp",
+      "source": "pptx image3"
+    },
+    {
+      "id": "BISEL-47",
+      "name": "Bisel 47",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-47.webp",
+      "source": "pptx image3"
+    },
+    {
+      "id": "BISEL-48",
+      "name": "Bisel 48",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-48.webp",
+      "source": "pptx image3"
+    },
+    {
+      "id": "BISEL-49",
+      "name": "Bisel 49",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-49.webp",
+      "source": "pptx image4"
+    },
+    {
+      "id": "BISEL-50",
+      "name": "Bisel 50",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-50.webp",
+      "source": "pptx image4"
+    },
+    {
+      "id": "BISEL-51",
+      "name": "Bisel 51",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-51.webp",
+      "source": "pptx image4"
+    },
+    {
+      "id": "BISEL-52",
+      "name": "Bisel 52",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-52.webp",
+      "source": "pptx image4"
+    },
+    {
+      "id": "BISEL-53",
+      "name": "Bisel 53",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-53.webp",
+      "source": "pptx image4"
+    },
+    {
+      "id": "BISEL-54",
+      "name": "Bisel 54",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-54.webp",
+      "source": "pptx image4"
+    },
+    {
+      "id": "BISEL-55",
+      "name": "Bisel 55",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-55.webp",
+      "source": "pptx image4"
+    },
+    {
+      "id": "BISEL-56",
+      "name": "Bisel 56",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-56.webp",
+      "source": "pptx image4"
+    },
+    {
+      "id": "BISEL-57",
+      "name": "Bisel 57",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-57.webp",
+      "source": "pptx image5"
+    },
+    {
+      "id": "BISEL-58",
+      "name": "Bisel 58",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-58.webp",
+      "source": "pptx image5"
+    },
+    {
+      "id": "BISEL-59",
+      "name": "Bisel 59",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-59.webp",
+      "source": "pptx image5"
+    },
+    {
+      "id": "BISEL-60",
+      "name": "Bisel 60",
+      "category": "gmt",
+      "image": "./media/bezels/BISEL-60.webp",
+      "source": "pptx image5"
+    },
+    {
+      "id": "BISEL-61",
+      "name": "Bisel 61",
+      "category": "submariner",
+      "image": "./media/bezels/BISEL-61.webp",
+      "source": "pptx image6"
+    },
+    {
+      "id": "BISEL-62",
+      "name": "Bisel 62",
+      "category": "submariner",
+      "image": "./media/bezels/BISEL-62.webp",
+      "source": "pptx image6"
+    },
+    {
+      "id": "BISEL-63",
+      "name": "Bisel 63",
+      "category": "submariner",
+      "image": "./media/bezels/BISEL-63.webp",
+      "source": "pptx image6"
+    },
+    {
+      "id": "BISEL-64",
+      "name": "Bisel 64",
+      "category": "submariner",
+      "image": "./media/bezels/BISEL-64.webp",
+      "source": "pptx image6"
+    },
+    {
+      "id": "BISEL-65",
+      "name": "Bisel 65",
+      "category": "submariner",
+      "image": "./media/bezels/BISEL-65.webp",
+      "source": "pptx image6"
+    },
+    {
+      "id": "BISEL-66",
+      "name": "Bisel 66",
+      "category": "submariner",
+      "image": "./media/bezels/BISEL-66.webp",
+      "source": "pptx image6"
+    },
+    {
+      "id": "BISEL-67",
+      "name": "Bisel 67",
+      "category": "submariner",
+      "image": "./media/bezels/BISEL-67.webp",
+      "source": "pptx image6"
+    },
+    {
+      "id": "BISEL-68",
+      "name": "Bisel 68",
+      "category": "ceramica",
+      "image": "./media/bezels/BISEL-68.webp",
+      "source": "pptx image7"
+    },
+    {
+      "id": "BISEL-69",
+      "name": "Bisel 69",
+      "category": "ceramica",
+      "image": "./media/bezels/BISEL-69.webp",
+      "source": "pptx image7"
+    },
+    {
+      "id": "BISEL-70",
+      "name": "Bisel 70",
+      "category": "ceramica",
+      "image": "./media/bezels/BISEL-70.webp",
+      "source": "pptx image7"
+    },
+    {
+      "id": "BISEL-71",
+      "name": "Bisel 71",
+      "category": "ceramica",
+      "image": "./media/bezels/BISEL-71.webp",
+      "source": "pptx image7"
+    },
+    {
+      "id": "BISEL-72",
+      "name": "Bisel 72",
+      "category": "ceramica",
+      "image": "./media/bezels/BISEL-72.webp",
+      "source": "pptx image7"
+    },
+    {
+      "id": "BISEL-73",
+      "name": "Bisel 73",
+      "category": "ceramica",
+      "image": "./media/bezels/BISEL-73.webp",
+      "source": "pptx image7"
+    },
+    {
+      "id": "BISEL-74",
+      "name": "Bisel 74",
+      "category": "ceramica",
+      "image": "./media/bezels/BISEL-74.webp",
+      "source": "pptx image7"
+    },
+    {
+      "id": "BISEL-75",
+      "name": "Bisel 75",
+      "category": "ceramica",
+      "image": "./media/bezels/BISEL-75.webp",
+      "source": "pptx image7"
+    },
+    {
+      "id": "BISEL-76",
+      "name": "Bisel 76",
+      "category": "ceramica",
+      "image": "./media/bezels/BISEL-76.webp",
+      "source": "pptx image7"
+    },
+    {
+      "id": "BISEL-77",
+      "name": "Bisel 77",
+      "category": "ceramica",
+      "image": "./media/bezels/BISEL-77.webp",
+      "source": "pptx image8"
+    },
+    {
+      "id": "BISEL-78",
+      "name": "Bisel 78",
+      "category": "ceramica",
+      "image": "./media/bezels/BISEL-78.webp",
+      "source": "pptx image8"
+    },
+    {
+      "id": "BISEL-79",
+      "name": "Bisel 79",
+      "category": "ceramica",
+      "image": "./media/bezels/BISEL-79.webp",
+      "source": "pptx image8"
+    },
+    {
+      "id": "BISEL-80",
+      "name": "Bisel 80",
+      "category": "ceramica",
+      "image": "./media/bezels/BISEL-80.webp",
+      "source": "pptx image8"
+    },
+    {
+      "id": "BISEL-81",
+      "name": "Bisel 81",
+      "category": "ceramica",
+      "image": "./media/bezels/BISEL-81.webp",
+      "source": "pptx image8"
+    },
+    {
+      "id": "BISEL-82",
+      "name": "Bisel 82",
+      "category": "ceramica",
+      "image": "./media/bezels/BISEL-82.webp",
+      "source": "pptx image8"
+    },
+    {
+      "id": "BISEL-83",
+      "name": "Bisel 83",
+      "category": "ceramica",
+      "image": "./media/bezels/BISEL-83.webp",
+      "source": "pptx image8"
+    },
+    {
+      "id": "BISEL-84",
+      "name": "Bisel 84",
+      "category": "yacht",
+      "image": "./media/bezels/BISEL-84.webp",
+      "source": "pptx image9"
+    },
+    {
+      "id": "BISEL-85",
+      "name": "Bisel 85",
+      "category": "yacht",
+      "image": "./media/bezels/BISEL-85.webp",
+      "source": "pptx image9"
+    },
+    {
+      "id": "BISEL-86",
+      "name": "Bisel 86",
+      "category": "yacht",
+      "image": "./media/bezels/BISEL-86.webp",
+      "source": "pptx image9"
+    },
+    {
+      "id": "BISEL-87",
+      "name": "Bisel 87",
+      "category": "yacht",
+      "image": "./media/bezels/BISEL-87.webp",
+      "source": "pptx image9"
+    },
+    {
+      "id": "BISEL-88",
+      "name": "Bisel 88",
+      "category": "daytona",
+      "image": "./media/bezels/BISEL-88.webp",
+      "source": "pptx image10"
+    },
+    {
+      "id": "BISEL-89",
+      "name": "Bisel 89",
+      "category": "daytona",
+      "image": "./media/bezels/BISEL-89.webp",
+      "source": "pptx image10"
+    },
+    {
+      "id": "BISEL-90",
+      "name": "Bisel 90",
+      "category": "daytona",
+      "image": "./media/bezels/BISEL-90.webp",
+      "source": "pptx image10"
+    },
+    {
+      "id": "BISEL-91",
+      "name": "Bisel 91",
+      "category": "daytona",
+      "image": "./media/bezels/BISEL-91.webp",
+      "source": "pptx image10"
+    },
+    {
+      "id": "BISEL-92",
+      "name": "Bisel 92",
+      "category": "daytona",
+      "image": "./media/bezels/BISEL-92.webp",
+      "source": "pptx image10"
+    },
+    {
+      "id": "BISEL-93",
+      "name": "Bisel 93",
+      "category": "daytona",
+      "image": "./media/bezels/BISEL-93.webp",
+      "source": "pptx image10"
+    },
+    {
+      "id": "BISEL-94",
+      "name": "Bisel 94",
+      "category": "daytona",
+      "image": "./media/bezels/BISEL-94.webp",
+      "source": "pptx image10"
+    },
+    {
+      "id": "BISEL-95",
+      "name": "Bisel 95",
+      "category": "daytona",
+      "image": "./media/bezels/BISEL-95.webp",
+      "source": "pptx image10"
+    },
+    {
+      "id": "BISEL-96",
+      "name": "Bisel 96",
+      "category": "daytona",
+      "image": "./media/bezels/BISEL-96.webp",
+      "source": "pptx image10"
+    },
+    {
+      "id": "BISEL-97",
+      "name": "Bisel 97",
+      "category": "daytona",
+      "image": "./media/bezels/BISEL-97.webp",
+      "source": "pptx image10"
+    },
+    {
+      "id": "BISEL-98",
+      "name": "Bisel 98",
+      "category": "daytona",
+      "image": "./media/bezels/BISEL-98.webp",
+      "source": "pptx image10"
+    },
+    {
+      "id": "BISEL-99",
+      "name": "Bisel 99",
+      "category": "daytona",
+      "image": "./media/bezels/BISEL-99.webp",
+      "source": "pptx image10"
+    },
+    {
+      "id": "BISEL-100",
+      "name": "Bisel 100",
+      "category": "daytona",
+      "image": "./media/bezels/BISEL-100.webp",
+      "source": "pptx image10"
+    },
+    {
+      "id": "BISEL-101",
+      "name": "Bisel 101",
+      "category": "daytona",
+      "image": "./media/bezels/BISEL-101.webp",
+      "source": "pptx image10"
+    },
+    {
+      "id": "BISEL-102",
+      "name": "Bisel 102",
+      "category": "daytona",
+      "image": "./media/bezels/BISEL-102.webp",
+      "source": "pptx image10"
+    },
+    {
+      "id": "BISEL-103",
+      "name": "Bisel 103",
+      "category": "daytona",
+      "image": "./media/bezels/BISEL-103.webp",
+      "source": "pptx image10"
+    }
+  ],
+  "bezelCategories": [
+    {
+      "id": "insertos",
+      "label": "Insertos"
+    },
+    {
+      "id": "submariner",
+      "label": "Submariner"
+    },
+    {
+      "id": "gmt",
+      "label": "GMT"
+    },
+    {
+      "id": "yacht",
+      "label": "Yacht-Master"
+    },
+    {
+      "id": "ceramica",
+      "label": "Cerámica"
+    },
+    {
+      "id": "daytona",
+      "label": "Daytona"
+    }
   ]
 };

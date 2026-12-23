@@ -3,7 +3,7 @@ export const siteConfig = {
   brandName: "JR Atelier",
   brandInitials: "JR",
   tagline: "Relojería automática a medida · Inspiración aeronáutica",
-  contactEmail: "jesusgonalereal@gmail.com",
+  contactEmail: "jesusgonzalezreal@gmail.com",
   whatsappNumber: "34696730331",
   phoneDisplay: "+34 696 730 331",
   priceLabel: "Desde 200 €",

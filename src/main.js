@@ -1,5 +1,7 @@
 import { catalog } from "./catalog.js";
 import { siteConfig, movementForDial, movementForModel, formatPrice } from "./config.js";
+import { t, price as fmtMoney, getLang, setLang, translateDom } from "./i18n.js";
+import { mountedHandsSvg } from "./hands-svg.js";
 
 const LAST = 7;
 const BRACELETS = [
@@ -12,6 +14,8 @@ const state = {
   step: 1,
   setCategory: "jubilee",
   dialCategory: catalog.dialCategories[0].id,
+  bezelCategory: catalog.bezelCategories[0].id,
+  bezelId: null,
   handCategory: catalog.handCategories[0].id,
   mode: null, // "set" = conjunto caja+brazalete · "separate" = caja sola + brazalete
   setId: null,
@@ -54,6 +58,7 @@ const selectedBracelet = () => {
 };
 const selectedDial = () => byId(catalog.dials, state.dialId);
 const selectedHands = () => byId(catalog.hands, state.handId);
+const selectedBezel = () => byId(catalog.bezels || [], state.bezelId);
 const selectedModel = () => byId(catalog.models, state.modelId);
 const isModelOrder = () => state.orderKind === "model" && Boolean(selectedModel());
 const layerSrc = (item) => item.image.replace("./media/", "./media-layers/").replace(/\.webp$/, ".png");
@@ -64,12 +69,12 @@ function currentMovement() {
 }
 const priceText = () => {
   const m = currentMovement();
-  return m ? formatPrice(m.price) : "Desde 200 €";
+  return m ? fmtMoney(m.price) : t("Desde 200 €");
 };
 const calibreText = () => {
   const m = currentMovement();
-  if (!m) return "Calibre según esfera · NH35 200 € · NH36 250 € · NH38 Nautilus 250 €";
-  return "Calibre Seiko " + m.calibre + " (" + m.detail + ")";
+  if (!m) return t("Calibre según esfera · NH35 200 € · NH36 250 € · NH38 Nautilus 250 €");
+  return (getLang() === "en" ? "Calibre Seiko " : "Calibre Seiko ") + m.calibre + " (" + t(m.detail) + ")";
 };
 
 function baseReady() {
@@ -87,7 +92,7 @@ function missingText() {
   }
   if (!state.dialId) missing.push("esfera (paso 5)");
   if (!state.handId) missing.push("agujas (paso 6)");
-  return missing.join(", ");
+  return missing.map(t).join(", ");
 }
 function customOrder() {
   state.orderKind = "custom";
@@ -114,11 +119,13 @@ function applyContactLinks() {
 }
 
 /* ---------- Visor del reloj montado ---------- */
-function placeLayer(img, cx, cy, size) {
-  img.style.width = size * 100 + "%";
-  img.style.height = size * 100 + "%";
-  img.style.left = (cx - size / 2) * 100 + "%";
-  img.style.top = (cy - size / 2) * 100 + "%";
+function affineLayer(el, cx, cy, dcx, dcy, sx, sy, rotDeg) {
+  el.style.left = "0";
+  el.style.top = "0";
+  el.style.width = "100%";
+  el.style.height = "100%";
+  el.style.transformOrigin = dcx * 100 + "% " + dcy * 100 + "%";
+  el.style.transform = "translate(" + (cx - dcx) * 100 + "%, " + (cy - dcy) * 100 + "%) rotate(" + rotDeg + "deg) scale(" + sx + ", " + sy + ")";
 }
 
 function renderViewer() {
@@ -138,8 +145,9 @@ function renderViewer() {
   const base = baseCase();
   const dial = selectedDial();
   const hands = selectedHands();
+  const bezel = selectedBezel();
   if (!base && !dial) {
-    viewer.innerHTML = '<p class="viewer-empty">Elige las piezas y aquí verás tu reloj montado.</p>';
+    viewer.innerHTML = '<p class="viewer-empty">' + t("Elige las piezas y aquí verás tu reloj montado.") + "</p>";
   } else {
     const addLayer = (item, cls) => {
       const img = document.createElement("img");
@@ -156,30 +164,62 @@ function renderViewer() {
       img.style.width = "100%";
       img.style.height = "100%";
     }
+    // Hueco interior de la esfera en la caja (elipse calibrada: cx, cy, rx, ry, rot)
+    const g = base ? geometry[base.id] : null;
+    const cx = g ? g.cx : 0.5;
+    const cy = g ? g.cy : 0.5;
+    const rx = g ? (g.rx ?? g.r ?? 0.3) : 0.4;
+    const ry = g ? (g.ry ?? g.r ?? 0.3) : 0.4;
+    const rot = g ? (g.rot ?? 0) : 0;
+    // En huecos casi circulares el ángulo de la elipse es arbitrario: no girar la esfera
+    const rotEff = g && Math.min(rx, ry) / Math.max(rx, ry) >= 0.9 ? 0 : rot;
+    let dcx = 0.5, dcy = 0.5, sx = 1, sy = 1;
     if (dial) {
-      const g = base ? geometry[base.id] : null;
-      const cx = g ? g.cx : 0.5;
-      const cy = g ? g.cy : 0.5;
       const img = addLayer(dial, "layer-dial");
       const dg = geometry[dial.id] || { cx: 0.5, cy: 0.5, rx: 0.43, ry: 0.43 };
-      const target = g ? g.r * 0.8 : 0.36;
-      const size = target / Math.max(dg.rx, dg.ry);
-      placeLayer(img, cx + (0.5 - dg.cx) * size, cy + (0.5 - dg.cy) * size, size);
+      dcx = dg.cx; dcy = dg.cy;
+      const drx = dg.rx || dg.r || 0.43;
+      const dry = dg.ry || dg.r || 0.43;
+      // La esfera se ajusta al hueco interior calibrado (sin comerse el aro interior)
+      sx = g ? rx / drx : 0.4 / drx;
+      sy = g ? ry / dry : 0.4 / dry;
+      if (g) affineLayer(img, cx, cy, dcx, dcy, sx, sy, rotEff);
+      else affineLayer(img, 0.5, 0.5, dcx, dcy, sx, sy, 0);
+      if (!g) img.style.clipPath = "circle(44% at 50% 50%)";
+    }
+    if (hands && (dial || base)) {
+      const svg = mountedHandsSvg(hands, dcx, dcy, dial ? (geometry[dial.id]?.rx || 0.43) : 0.43);
+      viewer.append(svg);
+      if (dial) affineLayer(svg, g ? cx : 0.5, g ? cy : 0.5, dcx, dcy, sx, sy, g ? rotEff : 0);
+      else affineLayer(svg, cx, cy, 0.5, 0.5, rx / 0.43, ry / 0.43, rotEff);
     }
   }
-  if (hands) {
+  if (hands || bezel) {
     els.viewerHands.hidden = false;
     els.viewerHands.innerHTML = "";
-    const img = document.createElement("img");
-    img.src = hands.image;
-    img.alt = hands.name;
-    const txt = document.createElement("div");
-    txt.innerHTML = "<strong>Agujas elegidas</strong><small></small>";
-    txt.querySelector("small").textContent = hands.name + " · " + hands.id;
-    els.viewerHands.append(img, txt);
+    if (bezel) {
+      const img = document.createElement("img");
+      img.src = bezel.image;
+      img.alt = bezel.name;
+      const txt = document.createElement("div");
+      txt.innerHTML = "<strong></strong><small></small>";
+      txt.querySelector("strong").textContent = t("Bisel elegido");
+      txt.querySelector("small").textContent = bezel.name + " · " + bezel.id;
+      els.viewerHands.append(img, txt);
+    }
+    if (hands) {
+      const img = document.createElement("img");
+      img.src = hands.image;
+      img.alt = hands.name;
+      const txt = document.createElement("div");
+      txt.innerHTML = "<strong></strong><small></small>";
+      txt.querySelector("strong").textContent = t("Agujas elegidas");
+      txt.querySelector("small").textContent = hands.name + " · " + hands.id;
+      els.viewerHands.append(img, txt);
+    }
   }
-  const parts = [base && base.id, dial && dial.id, hands && hands.id].filter(Boolean);
-  els.viewerHint.textContent = parts.length ? "Montaje: " + parts.join(" + ") : "Vista previa del montaje";
+  const parts = [base && base.id, bezel && bezel.id, dial && dial.id, hands && hands.id].filter(Boolean);
+  els.viewerHint.textContent = parts.length ? (getLang() === "en" ? "Assembly: " : "Montaje: ") + parts.join(" + ") : t("Vista previa del montaje");
 }
 
 /* ---------- Pasos ---------- */
@@ -204,7 +244,7 @@ function renderSteps() {
 function tabButton(label, active, onClick) {
   const button = document.createElement("button");
   button.type = "button";
-  button.textContent = label;
+  button.textContent = t(label);
   button.classList.toggle("is-active", active);
   button.addEventListener("click", onClick);
   return button;
@@ -229,9 +269,9 @@ function optionButton(item, selected, onClick, extra) {
     button.classList.add("option-text");
   }
   const name = document.createElement("span");
-  name.textContent = item.name;
+  name.textContent = t(item.name);
   const small = document.createElement("small");
-  small.textContent = item.image ? item.id : item.note || "";
+  small.textContent = item.image ? item.id : t(item.note || "");
   button.append(name, small);
   if (extra) {
     const tag = document.createElement("small");
@@ -256,6 +296,10 @@ function renderTabs() {
     catalog.caseCategories.filter((c) => c.id !== "solo").forEach((c) => {
       els.tabs.append(tabButton(c.label, c.id === state.setCategory, () => { state.setCategory = c.id; render(); }));
     });
+  } else if (s === 3 && baseCase()) {
+    catalog.bezelCategories.forEach((c) => {
+      els.tabs.append(tabButton(t(c.label), c.id === state.bezelCategory, () => { state.bezelCategory = c.id; render(); }));
+    });
   } else if (s === 5) {
     catalog.dialCategories.forEach((c) => {
       els.tabs.append(tabButton(c.label, c.id === state.dialCategory, () => { state.dialCategory = c.id; render(); }));
@@ -277,7 +321,7 @@ function renderOptions() {
   note("");
 
   if (s === 1) {
-    note("Elige un conjunto de caja con brazalete (Jubilee o Caucho). Si prefieres combinar por separado, elige la caja en el paso 2 y el brazalete en el paso 4.");
+    note(t("Elige un conjunto de caja con brazalete (Jubilee o Caucho). Si prefieres combinar por separado, elige la caja en el paso 2 y el brazalete en el paso 4."));
     catalog.cases.filter((c) => c.category === state.setCategory).forEach((item) => {
       els.grid.append(optionButton(item, state.mode === "set" && item.id === state.setId, () => {
         state.mode = "set";
@@ -293,8 +337,8 @@ function renderOptions() {
 
   if (s === 2) {
     note(state.mode === "set"
-      ? "Tienes elegido un conjunto de caja y brazalete (paso 1). Si eliges aquí una caja sola, pasarás a combinar caja + brazalete por separado."
-      : "Elige la caja sola y después el brazalete en el paso 4 (Jubilee, Caucho o Cuero).");
+      ? t("Tienes elegido un conjunto de caja y brazalete (paso 1). Si eliges aquí una caja sola, pasarás a combinar caja + brazalete por separado.")
+      : t("Elige la caja sola y después el brazalete en el paso 4 (Jubilee, Caucho o Cuero)."));
     catalog.cases.filter((c) => c.category === "solo").forEach((item) => {
       els.grid.append(optionButton(item, state.mode === "separate" && item.id === state.caseId, () => {
         state.mode = "separate";
@@ -310,18 +354,26 @@ function renderOptions() {
   if (s === 3) {
     const base = baseCase();
     if (!base) {
-      note("El bisel va montado en la caja. Elige primero un conjunto (paso 1) o una caja (paso 2) para ver su bisel.");
+      note(t("Elige primero un conjunto (paso 1) o una caja (paso 2); después podrás elegir el bisel."));
       return;
     }
-    note("El bisel va incluido en la caja elegida: es el que ves en la imagen. Para cambiar de bisel, elige otra caja en el paso 1 o en el paso 2.");
-    els.grid.append(optionButton(base, true, () => {}));
+    note(t("Elige un bisel del catálogo o deja el que trae la caja."));
+    const keep = { id: "keep", name: t("Bisel de la caja (incluido)"), image: base.image };
+    els.grid.append(optionButton(keep, !state.bezelId, () => { state.bezelId = null; customOrder(); render(); }));
+    (catalog.bezels || []).filter((b) => b.category === state.bezelCategory).forEach((item) => {
+      els.grid.append(optionButton(item, item.id === state.bezelId, () => {
+        state.bezelId = item.id;
+        customOrder();
+        render();
+      }));
+    });
     return;
   }
 
   if (s === 4) {
     if (state.mode === "set" && selectedSet()) {
       const b = selectedBracelet();
-      note("El brazalete va incluido en el conjunto elegido" + (b ? " (" + b.name + ")" : "") + ". Si quieres otro brazalete, elige una caja sola en el paso 2 y después el brazalete aquí.");
+      note((getLang() === "en" ? "The bracelet is included in the chosen set" : "El brazalete va incluido en el conjunto elegido") + (b ? " (" + t(b.name) + ")" : "") + ". " + t("Si quieres otro brazalete, elige una caja sola en el paso 2 y después el brazalete aquí."));
       const card = document.createElement("div");
       card.className = "included-card";
       const img = document.createElement("img");
@@ -329,17 +381,17 @@ function renderOptions() {
       img.alt = "";
       const div = document.createElement("div");
       const strong = document.createElement("strong");
-      strong.textContent = (b ? b.name : "Brazalete") + " incluido";
+      strong.textContent = t(b ? b.name : "Brazalete") + " " + t("incluido");
       const small = document.createElement("small");
-      small.textContent = "Conjunto " + selectedSet().name + " · " + selectedSet().id;
+      small.textContent = t("Conjunto") + " " + selectedSet().name + " · " + selectedSet().id;
       div.append(strong, small);
       card.append(img, div);
       els.grid.append(card);
       return;
     }
     note(state.caseId
-      ? "Elige el brazalete o la correa para tu caja: Jubilee, Caucho o Cuero."
-      : "Elige el brazalete o la correa (Jubilee, Caucho o Cuero). Si aún no has elegido caja, hazlo en el paso 1 (conjunto) o en el paso 2 (caja sola).");
+      ? t("Elige el brazalete o la correa para tu caja: Jubilee, Caucho o Cuero.")
+      : t("Elige el brazalete o la correa (Jubilee, Caucho o Cuero). Si aún no has elegido caja, hazlo en el paso 1 (conjunto) o en el paso 2 (caja sola)."));
     BRACELETS.forEach((b) => {
       els.grid.append(optionButton(b, state.mode === "separate" && state.braceletId === b.id, () => {
         state.mode = "separate";
@@ -353,7 +405,7 @@ function renderOptions() {
   }
 
   if (s === 5) {
-    note("Relojería automática Seiko NH. El precio se calcula según la esfera: NH35 (sin ventana o solo fecha) 200 € · NH36 (día y fecha) 250 € · NH38 Nautilus 250 €.");
+    note(t("Relojería automática Seiko NH. El precio se calcula según la esfera: NH35 (sin ventana o solo fecha) 200 € · NH36 (día y fecha) 250 € · NH38 Nautilus 250 €."));
     catalog.dials.filter((d) => d.category === state.dialCategory).forEach((item) => {
       const m = movementForDial(item);
       els.grid.append(optionButton(item, item.id === state.dialId, () => {
@@ -380,7 +432,7 @@ function renderOptions() {
   els.summaryStep.hidden = false;
   els.summaryStep.innerHTML = "";
   const title = document.createElement("h3");
-  title.textContent = "Revisa tu configuración";
+  title.textContent = t("Revisa tu configuración");
   els.summaryStep.append(title, buildSummaryFragment());
   const cal = document.createElement("p");
   cal.className = "calibre";
@@ -392,7 +444,7 @@ function renderOptions() {
   if (!configComplete() && !isModelOrder()) {
     const miss = document.createElement("p");
     miss.className = "missing";
-    miss.textContent = "Falta elegir: " + missingText() + ".";
+    miss.textContent = (getLang() === "en" ? "Still to choose: " : "Falta elegir: ") + missingText() + ".";
     els.summaryStep.append(miss);
   }
 }
@@ -416,11 +468,11 @@ function line(label, item, fallback) {
       sw.setAttribute("aria-hidden", "true");
       media.append(sw);
     }
-    strong.textContent = item.name;
-    small.textContent = label + (item.image ? " · " + item.id : "");
+    strong.textContent = t(item.name);
+    small.textContent = t(label) + (item.image ? " · " + item.id : "");
   } else {
-    strong.textContent = label;
-    small.textContent = fallback || "Sin elegir";
+    strong.textContent = t(label);
+    small.textContent = fallback ? t(fallback) : t("Sin elegir");
   }
   text.append(strong, small);
   row.append(media, text);
@@ -436,7 +488,9 @@ function buildSummaryFragment() {
   if (state.mode === "set") wrap.append(line("Caja y brazalete (conjunto)", selectedSet()));
   else wrap.append(line("Caja", selectedCase()));
   const base = baseCase();
-  wrap.append(line("Bisel", base ? { ...base, name: "Bisel de " + base.name } : null, "Incluido en la caja"));
+  const bz = selectedBezel();
+  if (bz) wrap.append(line("Bisel", bz));
+  else wrap.append(line("Bisel", base ? { id: base.id, name: t("Bisel de la caja (incluido)"), image: base.image } : null, "Incluido en la caja"));
   if (state.mode !== "set") wrap.append(line("Brazalete", selectedBracelet()));
   wrap.append(line("Esfera", selectedDial()));
   wrap.append(line("Agujas", selectedHands()));
@@ -452,7 +506,7 @@ function renderSummary() {
     els.mobileLabel.textContent = selectedModel().id + " · " + priceText();
   } else {
     const chosen = [baseReady(), state.dialId, state.handId].filter(Boolean).length;
-    els.mobileLabel.textContent = chosen === 0 ? "Sin selección" : chosen + " de 3 · " + priceText();
+    els.mobileLabel.textContent = chosen === 0 ? t("Sin selección") : chosen + (getLang() === "en" ? " of 3 · " : " de 3 · ") + priceText();
   }
   els.preview.textContent = orderSummaryText();
   renderViewer();
@@ -460,7 +514,7 @@ function renderSummary() {
 
 function renderNav() {
   els.prev.disabled = state.step === 1;
-  els.next.textContent = state.step === LAST ? "Ir al pedido" : "Siguiente";
+  els.next.textContent = state.step === LAST ? t("Ir al pedido") : t("Siguiente");
 }
 
 function render() {
@@ -469,6 +523,7 @@ function render() {
   renderOptions();
   renderSummary();
   renderNav();
+  translateDom();
 }
 
 function renderModels() {
@@ -490,7 +545,7 @@ function renderModels() {
     p.textContent = model.blurb;
     const extra = document.createElement("small");
     extra.className = "option-extra";
-    extra.textContent = "Seiko " + m.calibre + " · " + formatPrice(m.price);
+    extra.textContent = "Seiko " + m.calibre + " · " + fmtMoney(m.price);
     card.append(img, strong, code, p, extra);
     card.addEventListener("click", () => openLightbox(index));
     els.modelGrid.append(card);
@@ -507,7 +562,7 @@ function openLightbox(index) {
   els.lightboxTitle.textContent = model.name;
   els.lightboxCode.textContent = model.id;
   els.lightboxBlurb.textContent = model.blurb;
-  els.lightboxPrice.textContent = "Seiko " + m.calibre + " · " + formatPrice(m.price);
+  els.lightboxPrice.textContent = "Seiko " + m.calibre + " · " + fmtMoney(m.price);
   document.body.style.overflow = "hidden";
 }
 
@@ -534,7 +589,7 @@ function goToMissing() {
   state.step = !baseReady() ? (state.mode === "separate" && state.caseId ? 4 : state.mode === "separate" && state.braceletId ? 2 : 1) : !state.dialId ? 5 : 6;
   render();
   $("#configurador").scrollIntoView({ behavior: "smooth" });
-  showToast("Falta elegir: " + missingText() + ".");
+  showToast((getLang() === "en" ? "Still to choose: " : "Falta elegir: ") + missingText() + ".");
 }
 
 function requestCustom() {
@@ -550,7 +605,7 @@ function requestCustom() {
 function resetConfig() {
   Object.assign(state, {
     step: 1, setId: null, caseId: null, braceletId: null, dialId: null, handId: null,
-    modelId: null, orderKind: "custom", mode: null,
+    modelId: null, orderKind: "custom", mode: null, bezelId: null,
     setCategory: "jubilee", dialCategory: catalog.dialCategories[0].id, handCategory: catalog.handCategories[0].id,
   });
   render();
@@ -565,38 +620,41 @@ function formValues() {
   };
 }
 
-const ref = (item) => (item ? item.name + " (" + item.id + ")" : "Sin elegir");
+const ref = (item) => (item ? t(item.name) + " (" + item.id + ")" : t("Sin elegir"));
 
 function orderSummaryText() {
   const v = formValues();
-  const lines = ["Pedido " + siteConfig.brandName + " · Relojería automática", ""];
+  const en = getLang() === "en";
+  const L = (es, eng) => (en ? eng : es);
+  const lines = [t("Pedido") + " " + siteConfig.brandName + " · " + t("Relojería automática"), ""];
   if (isModelOrder()) {
     const model = selectedModel();
-    lines.push("Modelo: " + model.name + " (" + model.id + ")");
+    lines.push(t("Modelo") + ": " + model.name + " (" + model.id + ")");
     lines.push(model.blurb);
   } else {
     if (state.mode === "set") {
       const b = selectedBracelet();
-      lines.push("Caja y brazalete (conjunto): " + ref(selectedSet()) + (b ? " · " + b.name : ""));
+      lines.push(t("Caja y brazalete (conjunto)") + ": " + ref(selectedSet()) + (b ? " · " + t(b.name) : ""));
     } else {
-      lines.push("Caja: " + ref(selectedCase()));
+      lines.push(t("Caja") + ": " + ref(selectedCase()));
       const b = selectedBracelet();
-      lines.push("Brazalete: " + (b ? b.name : "Sin elegir"));
+      lines.push(t("Brazalete") + ": " + (b ? t(b.name) : t("Sin elegir")));
     }
     const base = baseCase();
-    lines.push("Bisel: " + (base ? "el de la caja " + base.id : "Sin elegir"));
-    lines.push("Esfera: " + ref(selectedDial()));
-    lines.push("Agujas: " + ref(selectedHands()));
+    const bz = selectedBezel();
+    lines.push(t("Bisel") + ": " + (bz ? ref(bz) : base ? t("Bisel de la caja (incluido)") + " · " + base.id : t("Sin elegir")));
+    lines.push(t("Esfera") + ": " + ref(selectedDial()));
+    lines.push(t("Agujas") + ": " + ref(selectedHands()));
   }
   const m = currentMovement();
-  lines.push("Calibre: " + (m ? "Seiko " + m.calibre + " (" + m.detail + ")" : "según esfera"));
-  lines.push("Precio: " + (m ? formatPrice(m.price) : "según esfera (desde 200 €)"));
-  lines.push("Elaboración artesanal en 3 semanas");
+  lines.push(t("Calibre") + ": " + (m ? "Seiko " + m.calibre + " (" + t(m.detail) + ")" : t("según esfera")));
+  lines.push(t("Precio") + ": " + (m ? fmtMoney(m.price) : t("según esfera (desde 200 €)")));
+  lines.push(t("Elaboración artesanal en 3 semanas"));
   lines.push("");
-  if (v.nombre) lines.push("Nombre: " + v.nombre);
+  if (v.nombre) lines.push(t("Nombre") + ": " + v.nombre);
   if (v.email) lines.push("Email: " + v.email);
-  if (v.telefono) lines.push("Teléfono: " + v.telefono);
-  if (v.notas) lines.push("Notas: " + v.notas);
+  if (v.telefono) lines.push(t("Teléfono") + ": " + v.telefono);
+  if (v.notas) lines.push(t("Notas") + ": " + v.notas);
   return lines.join("\n");
 }
 
@@ -608,20 +666,20 @@ function setStatus(message, isError = false) {
 function validateForm() {
   const v = formValues();
   if (!v.nombre) {
-    setStatus("Escribe tu nombre.", true);
+    setStatus(t("Escribe tu nombre."), true);
     els.name.focus();
     return false;
   }
   if (!v.email && !v.telefono) {
-    setStatus("Indica un email o un teléfono.", true);
+    setStatus(t("Indica un email o un teléfono."), true);
     return false;
   }
   if (state.orderKind === "model" && !selectedModel()) {
-    setStatus("Elige un modelo o completa el configurador.", true);
+    setStatus(t("Elige un modelo o completa el configurador."), true);
     return false;
   }
   if (state.orderKind !== "model" && !configComplete()) {
-    setStatus("Completa tu configuración (falta: " + missingText() + ") o pide un modelo hecho.", true);
+    setStatus((getLang() === "en" ? "Complete your configuration (missing: " : "Completa tu configuración (falta: ") + missingText() + (getLang() === "en" ? ") or order a finished model." : ") o pide un modelo hecho."), true);
     return false;
   }
   setStatus("");
@@ -642,21 +700,21 @@ async function maybeSendEndpoint(channel) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ channel, ...formValues(), resumen: orderSummaryText() }),
   });
-  if (!response.ok) throw new Error("No se pudo enviar el formulario.");
+  if (!response.ok) throw new Error(t("No se pudo enviar el formulario."));
 }
 
 async function sendWhatsApp() {
   if (!validateForm()) return;
   try { await maybeSendEndpoint("whatsapp"); } catch (e) { setStatus(e.message, true); return; }
   window.open("https://wa.me/" + siteConfig.whatsappNumber + "?text=" + encodeURIComponent(orderSummaryText()), "_blank", "noopener");
-  setStatus("Se abrió WhatsApp con el resumen del pedido.");
+  setStatus(t("Se abrió WhatsApp con el resumen del pedido."));
 }
 
 async function sendEmail() {
   if (!validateForm()) return;
   try { await maybeSendEndpoint("email"); } catch (e) { setStatus(e.message, true); return; }
-  window.location.href = "mailto:" + siteConfig.contactEmail + "?subject=" + encodeURIComponent("Pedido " + siteConfig.brandName) + "&body=" + encodeURIComponent(orderSummaryText());
-  setStatus("Se abrió el correo con el resumen del pedido.");
+  window.location.href = "mailto:" + siteConfig.contactEmail + "?subject=" + encodeURIComponent(t("Pedido") + " " + siteConfig.brandName) + "&body=" + encodeURIComponent(orderSummaryText());
+  setStatus(t("Se abrió el correo con el resumen del pedido."));
 }
 
 async function copySummary() {
@@ -669,8 +727,8 @@ async function copySummary() {
     document.execCommand("copy");
     area.remove();
   }
-  showToast("Resumen copiado");
-  setStatus("Resumen copiado al portapapeles.");
+  showToast(t("Resumen copiado"));
+  setStatus(t("Resumen copiado al portapapeles."));
 }
 
 function bind() {
@@ -713,8 +771,22 @@ async function loadGeometry() {
   renderViewer();
 }
 
+function applyLang() {
+  document.documentElement.lang = getLang();
+  renderModels();
+  render();
+  if (!els.lightbox.hidden) openLightbox(state.lightboxIndex);
+  translateDom();
+}
+document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => {
+  setLang(b.dataset.lang);
+  applyLang();
+}));
+
 applyContactLinks();
 renderModels();
+setLang(getLang());
 bind();
 render();
+translateDom();
 loadGeometry();
