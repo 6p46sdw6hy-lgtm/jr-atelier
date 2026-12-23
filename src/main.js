@@ -16,15 +16,15 @@ const state = {
   setCategory: "jubilee",
   dialCategory: catalog.dialCategories[0].id,
   bezelCategory: catalog.bezelCategories[0].id,
-  bezelId: "BISEL-03", // ejemplo montado al abrir (como los configuradores de referencia)
+  bezelId: null,
   handCategory: catalog.handCategories[0].id,
-  mode: "set", // "set" = conjunto caja+brazalete · "separate" = caja sola + brazalete
-  setId: "CAJA-J1-01",
+  mode: null,
+  setId: null,
   caseId: null,
   braceletId: null,
   braceletCategory: "jubilee",
-  dialId: "DIAL-NAUT-02",
-  handId: "AGUJAS-MERC-05",
+  dialId: null,
+  handId: null,
   modelId: null,
   orderKind: "custom",
   lightboxIndex: 0,
@@ -134,106 +134,98 @@ function affineLayer(el, cx, cy, dcx, dcy, sx, sy, rotDeg) {
   el.style.transform = "translate(" + (cx - dcx) * 100 + "%, " + (cy - dcy) * 100 + "%) rotate(" + phi + "deg) scale(" + sx + ", " + sy + ") rotate(" + (spin - phi) + "deg)";
 }
 
-function braceletStyle(b) {
-  const cat = b ? (b.category || b.id) : "jubilee";
-  const name = ((b && b.name) || "").toLowerCase();
-  const id = (b && b.id) || "";
-  if (cat === "caucho") return { cat, finish: "caucho" };
-  if (cat === "cuero") {
-    let c = ["#7a4a26", "#9a6236", "#5a3319", "#e0c49a"]; // cognac
-    if (/negro/.test(name)) c = ["#141416", "#2a2a2d", "#0b0b0c", "#b9a98c"];
-    else if (/azul/.test(name)) c = ["#1d2b4a", "#2f4470", "#131d36", "#c9b48a"];
-    else if (/oliva/.test(name)) c = ["#4f5232", "#6b6d45", "#383a22", "#e0d3b0"];
-    else if (/gris/.test(name)) c = ["#6d6a64", "#8a867f", "#4f4d49", "#e6dcc8"];
-    else if (/oscuro|chocolate/.test(name)) c = ["#3a2216", "#553423", "#28160d", "#c9a77c"];
-    else if (/claro/.test(name)) c = ["#a8703d", "#c48a52", "#7d4f27", "#f0dcbc"];
-    return { cat, finish: "cuero", c, bid: id };
+/* ===== Estudio fotográfico unificado (1000x1000, centro 500,500, esfera r=248, bisel r=330) ===== */
+const KF_C = 0.5, KF_RD = 0.248, KF_RB = 0.330;
+const STUDIO_BASE = "./media-layers/studio/";
+
+function studioCaseAsset(item) {
+  const id = (item && item.id) || "";
+  const n = ((item && item.name) || "").toLowerCase();
+  if (/coj|cuadrad/.test(n)) {
+    const isPvd = /pvd|negr/.test(n);
+    return {
+      src: STUDIO_BASE + "case-cushion.png",
+      filter: isPvd ? "brightness(0.30) contrast(1.32)" : "",
+      isCushion: true,
+    };
   }
-  let finish = "steel";
-  if (/bicolor.*rosa/.test(name)) finish = "two-rose";
-  else if (/bicolor/.test(name)) finish = "two-gold";
-  else if (/oro rosa/.test(name)) finish = "rose";
-  else if (/dorado/.test(name)) finish = "gold";
-  else if (/negro/.test(name)) finish = "black";
-  const oyster = /oyster/.test(name) || /^BRAZ-JUB-2[1-9]$/.test(id) && !/jubilee/.test(name);
-  return { cat: "jubilee", finish, links: oyster ? 3 : 5, bid: id };
+  if (/pvd/.test(n)) return { src: STUDIO_BASE + "case-pvd.png", filter: "", isCushion: false };
+  if (/oro rosa/.test(n)) return { src: STUDIO_BASE + "case-gold.png", filter: "hue-rotate(-20deg) saturate(0.84) brightness(0.96)", isCushion: false };
+  if (/\boro\b/.test(n)) return { src: STUDIO_BASE + "case-gold.png", filter: "", isCushion: false };
+  if (/bronce/.test(n)) return { src: STUDIO_BASE + "case-gold.png", filter: "hue-rotate(-14deg) saturate(0.78) brightness(0.80)", isCushion: false };
+  if (/titanio/.test(n)) return { src: STUDIO_BASE + "case-steel.png", filter: "brightness(0.86) contrast(1.06) sepia(0.08)", isCushion: false };
+  return { src: STUDIO_BASE + "case-steel.png", filter: "", isCushion: false };
 }
 
-const METAL = {
-  steel: { side: ["#8d9299", "#e6e8eb", "#b4b9c0", "#f4f5f7"], mid: ["#8d9299", "#e6e8eb", "#b4b9c0", "#f4f5f7"], line: "#6f747b", midLine: "#7c8188" },
-  "two-gold": { side: ["#8d9299", "#e6e8eb", "#b4b9c0", "#f4f5f7"], mid: ["#a67c1e", "#f1d27a", "#d4a93a", "#fbe9a8"], line: "#6f747b", midLine: "#9a7420" },
-  "two-rose": { side: ["#8d9299", "#e6e8eb", "#b4b9c0", "#f4f5f7"], mid: ["#a8664f", "#f2c3b0", "#d68d74", "#fbe0d4"], line: "#6f747b", midLine: "#9c6049" },
-  gold: { side: ["#a67c1e", "#f1d27a", "#d4a93a", "#fbe9a8"], mid: ["#a67c1e", "#f1d27a", "#d4a93a", "#fbe9a8"], line: "#8f6a18", midLine: "#9a7420" },
-  rose: { side: ["#a8664f", "#f2c3b0", "#d68d74", "#fbe0d4"], mid: ["#a8664f", "#f2c3b0", "#d68d74", "#fbe0d4"], line: "#94583f", midLine: "#9c6049" },
-  black: { side: ["#0d0d0f", "#3a3b40", "#1d1e21", "#4a4b51"], mid: ["#0d0d0f", "#3a3b40", "#1d1e21", "#4a4b51"], line: "#050506", midLine: "#2a2b2f" },
-};
+function studioStockBezelId(item) {
+  if (!item) return null;
+  const n = (item.name || "").toLowerCase();
+  // Cajas sin bisel giratorio (cojín, cuadrada, lisa pulida)
+  if (/coj|cuadrad|pulida/.test(n)) return null;
+  if (/pepsi/.test(n)) return "BISEL-02";
+  if (/coke/.test(n)) return "BISEL-03";
+  if (/batman/.test(n)) return "BISEL-01";
+  if (/sprite|negro y verde/.test(n)) return "BISEL-23";
+  if (/gmt verde|bisel verde/.test(n)) return "BISEL-19";
+  if (/amarillo|lima/.test(n)) return "BISEL-06";
+  if (/naranja/.test(n)) return "BISEL-60";
+  if (/rojo/.test(n)) return "BISEL-60";
+  if (/gris/.test(n)) return "BISEL-27";
+  if (/blanco/.test(n)) return "BISEL-28";
+  if (/bisel azul/.test(n)) return "BISEL-15";
+  if (/madera/.test(n)) return "BISEL-13";
+  if (/submariner negro|bisel negro|pvd negro/.test(n)) return "BISEL-08";
+  return "BISEL-05";
+}
 
-function braceletSvg(bracelet, cx, cy, rx, ry, rotDeg) {
-  const st = typeof bracelet === "string" ? braceletStyle({ id: bracelet, category: bracelet }) : braceletStyle(bracelet);
-  const NS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "0 0 1 1");
-  svg.setAttribute("class", "viewer-layer layer-strap");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("data-bracelet", (bracelet && bracelet.id) || String(bracelet));
-  svg.setAttribute("data-finish", st.finish + (st.links ? "-" + st.links : ""));
-  const uid = "b" + Math.random().toString(36).slice(2, 8);
-  const wTop = rx * 1.02, wEnd = rx * 0.86;
-  const yTop = cy - ry * 0.55, yBot = cy + ry * 0.55;
-  const band = (w1, w2, y1, y2) => "M" + (cx - w1) + "," + y1 + " L" + (cx + w1) + "," + y1 + " L" + (cx + w2) + "," + y2 + " L" + (cx - w2) + "," + y2 + " Z";
-  const grad = (gid, c) => '<linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="0.2" stop-color="' + c[1] + '"/><stop offset="0.45" stop-color="' + c[2] + '"/><stop offset="0.6" stop-color="' + c[3] + '"/><stop offset="0.85" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[0] + '"/></linearGradient>';
-  let defs = "", body = "";
-  if (st.cat === "jubilee") {
-    const m = METAL[st.finish] || METAL.steel;
-    const oyster = st.links === 3;
-    const midFrac = oyster ? 0.5 : 0.3; // mitad del ancho ocupada por los eslabones centrales (Oyster 1 central ancho, Jubilee 3 centrales)
-    defs = grad(uid + "s", m.side) + grad(uid + "m", m.mid);
-    // bandas: laterales
-    body += '<path d="' + band(wTop, wEnd, yTop, -0.02) + '" fill="url(#' + uid + 's)"/>';
-    body += '<path d="' + band(wTop, wEnd, yBot, 1.02) + '" fill="url(#' + uid + 'm)"/>'.replace(uid + "m", uid + "s");
-    // centro
-    const cb = (f1, f2, y1, y2) => "M" + (cx - wTop * f1) + "," + y1 + " L" + (cx + wTop * f1) + "," + y1 + " L" + (cx + wEnd * f2) + "," + y2 + " L" + (cx - wEnd * f2) + "," + y2 + " Z";
-    if (st.finish.startsWith("two")) {
-      body += '<path d="' + cb(midFrac, midFrac, yTop, -0.02) + '" fill="url(#' + uid + 'm)"/>';
-      body += '<path d="' + cb(midFrac, midFrac, yBot, 1.02) + '" fill="url(#' + uid + 'm)"/>';
+function studioStrapAsset(bracelet, base) {
+  // Si es conjunto del paso 1, derivamos correa exacta del conjunto
+  if (state.mode === "set" && base) {
+    const n = (base.name || "").toLowerCase();
+    if (base.category === "caucho") {
+      if (/rojo/.test(n)) return { src: STUDIO_BASE + "strap-rubber-black.png", filter: "sepia(1) hue-rotate(-52deg) saturate(7.5) brightness(0.86) contrast(1.08)" };
+      if (/azul/.test(n)) return { src: STUDIO_BASE + "strap-rubber-black.png", filter: "sepia(0.85) hue-rotate(185deg) saturate(2.5) brightness(0.95)" };
+      if (/blanco/.test(n)) return { src: STUDIO_BASE + "strap-rubber-black.png", filter: "invert(0.88) brightness(1.08) contrast(0.94)" };
+      return { src: STUDIO_BASE + "strap-rubber-black.png", filter: "" };
     }
-    // separaciones entre eslabones (columnas)
-    const cols = oyster ? [-0.5, 0.5] : [-0.6, -0.3, 0.3, 0.6];
-    cols.forEach((f) => {
-      body += '<path d="M' + (cx + wTop * f) + ',' + yTop + ' L' + (cx + wEnd * f) + ',-0.02 M' + (cx + wTop * f) + ',' + yBot + ' L' + (cx + wEnd * f) + ',1.02" stroke="' + m.midLine + '" stroke-width="0.0035"/>';
-    });
-    // separaciones entre filas
-    const step = oyster ? 0.06 : 0.035;
-    for (let y = yTop - step; y > -0.02; y -= step) body += '<path d="M' + (cx - wTop) + ',' + y + ' L' + (cx + wTop) + ',' + y + '" stroke="' + m.line + '" stroke-width="0.004"/>';
-    for (let y = yBot + step; y < 1.02; y += step) body += '<path d="M' + (cx - wTop) + ',' + y + ' L' + (cx + wTop) + ',' + y + '" stroke="' + m.line + '" stroke-width="0.004"/>';
-    body += '<path d="' + band(wTop, wEnd, yTop, -0.02) + '" fill="none" stroke="' + m.line + '" stroke-width="0.003"/>';
-    body += '<path d="' + band(wTop, wEnd, yBot, 1.02) + '" fill="none" stroke="' + m.line + '" stroke-width="0.003"/>';
-  } else if (st.cat === "caucho") {
-    defs = grad(uid, ["#0b0c0e", "#2c2f34", "#1a1c20", "#2c2f34"]);
-    body += '<path d="' + band(wTop, wEnd, yTop, -0.02) + '" fill="url(#' + uid + ')"/>';
-    body += '<path d="' + band(wTop, wEnd, yBot, 1.02) + '" fill="url(#' + uid + ')"/>';
-    for (let k = -4; k <= 4; k++) {
-      const x1 = cx + k * wTop * 0.2, x2 = cx + k * wEnd * 0.2;
-      body += '<path d="M' + x1 + ',' + yTop + ' L' + x2 + ',-0.02 M' + x1 + ',' + yBot + ' L' + x2 + ',1.02" stroke="#3a3e45" stroke-width="0.006" opacity="0.8"/>';
-    }
-  } else {
-    const c = st.c;
-    defs = grad(uid, c);
-    body += '<path d="' + band(wTop, wEnd * 0.92, yTop, -0.02) + '" fill="url(#' + uid + ')"/>';
-    body += '<path d="' + band(wTop, wEnd * 0.92, yBot, 1.02) + '" fill="url(#' + uid + ')"/>';
-    const s = ' stroke="' + c[3] + '" stroke-width="0.004" stroke-dasharray="0.012 0.009" fill="none"';
-    body += '<path d="M' + (cx - wTop * 0.86) + ',' + yTop + ' L' + (cx - wEnd * 0.78) + ',-0.02"' + s + '/><path d="M' + (cx + wTop * 0.86) + ',' + yTop + ' L' + (cx + wEnd * 0.78) + ',-0.02"' + s + '/>';
-    body += '<path d="M' + (cx - wTop * 0.86) + ',' + yBot + ' L' + (cx - wEnd * 0.78) + ',1.02"' + s + '/><path d="M' + (cx + wTop * 0.86) + ',' + yBot + ' L' + (cx + wEnd * 0.78) + ',1.02"' + s + '/>';
+    if (/pvd/.test(n)) return { src: STUDIO_BASE + "strap-jubilee-steel.png", filter: "brightness(0.26) contrast(1.26)" };
+    if (/bicolor/.test(n)) return { src: STUDIO_BASE + "strap-jubilee-bicolor.png", filter: "" };
+    if (/\boro\b/.test(n)) return { src: STUDIO_BASE + "strap-jubilee-gold.png", filter: "" };
+    return { src: STUDIO_BASE + "strap-jubilee-steel.png", filter: "" };
   }
-  // extremos redondeados y end-links junto a las asas
-  const capFill = st.cat === "jubilee" ? "url(#" + uid + (st.finish.startsWith("two") ? "m" : "s") + ")" : "url(#" + uid + ")";
-  const capStroke = st.cat === "jubilee" ? (METAL[st.finish] || METAL.steel).line : st.cat === "caucho" ? "#050506" : st.c[2];
-  body += '<ellipse cx="' + cx + '" cy="-0.02" rx="' + wEnd + '" ry="0.018" fill="' + capFill + '" stroke="' + capStroke + '" stroke-width="0.002"/>';
-  body += '<ellipse cx="' + cx + '" cy="1.02" rx="' + wEnd + '" ry="0.018" fill="' + capFill + '" stroke="' + capStroke + '" stroke-width="0.002"/>';
-  body += '<path d="' + band(wTop * 1.04, wTop, yTop - 0.012, yTop + 0.004) + '" fill="' + capFill + '" stroke="' + capStroke + '" stroke-width="0.0025"/>';
-  body += '<path d="' + band(wTop * 1.04, wTop, yBot + 0.012, yBot - 0.004) + '" fill="' + capFill + '" stroke="' + capStroke + '" stroke-width="0.0025"/>';
-  svg.innerHTML = "<defs>" + defs + '</defs><g transform="rotate(' + rotDeg + " " + cx + " " + cy + ')">' + body + "</g>";
-  return svg;
+  if (!bracelet) return null;
+  const n = (bracelet.name || "").toLowerCase();
+  const cat = braceletKind(bracelet);
+  if (cat === "caucho") {
+    return { src: STUDIO_BASE + "strap-rubber-black.png", filter: "" };
+  }
+  if (cat === "cuero") {
+    if (/negr/.test(n)) return { src: STUDIO_BASE + "strap-leather-brown.png", filter: "saturate(0.08) brightness(0.36) contrast(1.28)" };
+    if (/gris/.test(n)) return { src: STUDIO_BASE + "strap-leather-brown.png", filter: "saturate(0.06) brightness(0.88) contrast(1.06)" };
+    if (/oliva|verde/.test(n)) return { src: STUDIO_BASE + "strap-leather-brown.png", filter: "hue-rotate(58deg) saturate(0.75) brightness(0.76)" };
+    if (/azul/.test(n)) return { src: STUDIO_BASE + "strap-leather-brown.png", filter: "hue-rotate(192deg) saturate(1.22) brightness(0.66)" };
+    if (/oscuro|chocolate/.test(n)) return { src: STUDIO_BASE + "strap-leather-brown.png", filter: "brightness(0.60) contrast(1.12) saturate(0.92)" };
+    if (/claro/.test(n)) return { src: STUDIO_BASE + "strap-leather-brown.png", filter: "brightness(1.14) saturate(0.92)" };
+    return { src: STUDIO_BASE + "strap-leather-brown.png", filter: "" };
+  }
+  // Metálicos (Jubilee y Oyster)
+  const isOyster = /oyster/.test(n);
+  if (/negr|pvd/.test(n)) {
+    return { src: STUDIO_BASE + (isOyster ? "strap-oyster-steel.png" : "strap-jubilee-steel.png"), filter: "brightness(0.26) contrast(1.26)" };
+  }
+  if (/bicolor/.test(n) && /oro rosa/.test(n)) {
+    return { src: STUDIO_BASE + (isOyster ? "strap-oyster-steel.png" : "strap-jubilee-bicolor.png"), filter: isOyster ? "sepia(0.34) hue-rotate(-18deg) saturate(1.25)" : "hue-rotate(-18deg) saturate(0.94)" };
+  }
+  if (/bicolor/.test(n)) {
+    return { src: STUDIO_BASE + (isOyster ? "strap-oyster-steel.png" : "strap-jubilee-bicolor.png"), filter: isOyster ? "sepia(0.36) saturate(1.45) brightness(1.02)" : "" };
+  }
+  if (/oro rosa/.test(n)) {
+    return { src: STUDIO_BASE + "strap-jubilee-gold.png", filter: "hue-rotate(-22deg) saturate(0.84) brightness(0.96)" };
+  }
+  if (/dorad|\boro\b/.test(n)) {
+    return { src: STUDIO_BASE + "strap-jubilee-gold.png", filter: "" };
+  }
+  return { src: STUDIO_BASE + (isOyster ? "strap-oyster-steel.png" : "strap-jubilee-steel.png"), filter: "" };
 }
 
 function dialShadeSvg(dcx, dcy, drx, dry) {
@@ -242,119 +234,60 @@ function dialShadeSvg(dcx, dcy, drx, dry) {
   svg.setAttribute("viewBox", "0 0 1 1");
   svg.setAttribute("class", "viewer-layer layer-shade");
   svg.setAttribute("aria-hidden", "true");
-  const id = "s" + Math.random().toString(36).slice(2, 8);
-  svg.innerHTML = '<defs><radialGradient id="' + id + '" cx="50%" cy="50%" r="50%"><stop offset="0.78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.38"/></radialGradient>'
-    + '<clipPath id="' + id + 'c"><ellipse cx="' + dcx + '" cy="' + dcy + '" rx="' + drx + '" ry="' + dry + '"/></clipPath></defs>'
-    + '<ellipse clip-path="url(#' + id + 'c)" cx="' + dcx + '" cy="' + dcy + '" rx="' + drx + '" ry="' + dry + '" fill="url(#' + id + ')"/>';
+  const uid = "ds" + Math.random().toString(36).slice(2, 8);
+  svg.innerHTML =
+    '<defs><radialGradient id="' + uid + '" cx="50%" cy="50%" r="50%">'
+    + '<stop offset="80%" stop-color="#000" stop-opacity="0"/>'
+    + '<stop offset="96%" stop-color="#000" stop-opacity="0.28"/>'
+    + '<stop offset="100%" stop-color="#000" stop-opacity="0.58"/>'
+    + '</radialGradient></defs>'
+    + '<ellipse cx="' + dcx + '" cy="' + dcy + '" rx="' + drx + '" ry="' + dry + '" fill="url(#' + uid + ')"/>';
+  return svg;
+}
+
+function studioChamberSvg() {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 1 1");
+  svg.setAttribute("class", "viewer-layer layer-chamber");
+  svg.setAttribute("aria-hidden", "true");
+  const uid = "ch" + Math.random().toString(36).slice(2, 8);
+  svg.innerHTML =
+    '<defs><radialGradient id="' + uid + '" cx="44%" cy="38%" r="60%">'
+    + '<stop offset="0%" stop-color="#282c34"/>'
+    + '<stop offset="68%" stop-color="#14171c"/>'
+    + '<stop offset="100%" stop-color="#08090c"/>'
+    + '</radialGradient></defs>'
+    + '<circle cx="0.5" cy="0.5" r="0.252" fill="url(#' + uid + ')"/>'
+    + '<circle cx="0.5" cy="0.5" r="0.246" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="0.004"/>';
+  return svg;
+}
+
+function kfCrystalSvg() {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 1 1");
+  svg.setAttribute("class", "viewer-layer layer-crystal");
+  svg.setAttribute("aria-hidden", "true");
+  const uid = "cr" + Math.random().toString(36).slice(2, 8);
+  svg.innerHTML =
+    '<defs><linearGradient id="' + uid + '" x1="0.18" y1="0.14" x2="0.82" y2="0.86">'
+    + '<stop offset="0%" stop-color="#fff" stop-opacity="0.15"/>'
+    + '<stop offset="36%" stop-color="#fff" stop-opacity="0.03"/>'
+    + '<stop offset="52%" stop-color="#fff" stop-opacity="0"/>'
+    + '<stop offset="100%" stop-color="#000" stop-opacity="0.08"/>'
+    + '</linearGradient></defs>'
+    + '<circle cx="0.5" cy="0.5" r="0.247" fill="url(#' + uid + ')"/>';
   return svg;
 }
 
 let bezelGeom = {};
 
-
-/* ===== EKO-50: lienzo frontal unificado estilo Kickflip (1000x1000, centro 500,500) ===== */
-const KF_C = 0.5, KF_RD = 0.248, KF_RB = 0.330;
-const KF_METAL = {
-  steel: ["#7d828a", "#f2f3f5", "#b9bec5", "#ffffff", "#5d626a"],
-  black: ["#0c0c0e", "#3d3f45", "#1c1d21", "#55585f", "#050506"],
-  gold: ["#9c7418", "#f6dc86", "#d4aa3c", "#fff1b8", "#6f5210"],
-  rose: ["#9d5f49", "#f6cdbd", "#d8927a", "#ffe6dc", "#6e3f30"],
-  bronze: ["#6e4a2a", "#c8956a", "#9a6a42", "#e2b890", "#4a3019"],
-  titanium: ["#6b6e72", "#c9cccf", "#96999d", "#e3e5e7", "#4a4d50"],
-};
-function kfCaseStyle(item) {
-  const n = ((item && item.name) || "").toLowerCase();
-  let metal = "steel";
-  if (/pvd/.test(n)) metal = "black";
-  else if (/oro rosa/.test(n)) metal = "rose";
-  else if (/\boro\b/.test(n)) metal = "gold";
-  else if (/bronce/.test(n)) metal = "bronze";
-  else if (/titanio/.test(n)) metal = "titanium";
-  let shape = "round";
-  if (/coj/.test(n)) shape = "cushion";
-  else if (/cuadrad/.test(n)) shape = "square";
-  let chapter = null;
-  if (/chapter rojo|bisel rojo/.test(n)) chapter = "#a81d27";
-  else if (/naranja/.test(n)) chapter = "#d9651b";
-  else if (/amarillo|dorado/.test(n)) chapter = "#c9a032";
-  else if (/verde/.test(n)) chapter = "#1f6b3a";
-  else if (/azul/.test(n)) chapter = "#1d3f7a";
-  return { metal, shape, chapter };
-}
-function kfSvg(cls) {
-  const NS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "0 0 1 1");
-  svg.setAttribute("class", "viewer-layer " + cls);
-  svg.setAttribute("aria-hidden", "true");
-  return svg;
-}
-function kfCaseSvg(item, withStockBezel) {
-  const st = kfCaseStyle(item);
-  const m = KF_METAL[st.metal];
-  const uid = "k" + Math.random().toString(36).slice(2, 8);
-  const svg = kfSvg("layer-case layer-case-kf");
-  svg.setAttribute("data-case", item.id);
-  svg.setAttribute("data-metal", st.metal);
-  const C = KF_C;
-  const g = (id, horiz) => '<linearGradient id="' + id + '" x1="0" y1="0" x2="' + (horiz ? 1 : 0) + '" y2="' + (horiz ? 0 : 1) + '"><stop offset="0" stop-color="' + m[0] + '"/><stop offset="0.22" stop-color="' + m[1] + '"/><stop offset="0.5" stop-color="' + m[2] + '"/><stop offset="0.72" stop-color="' + m[3] + '"/><stop offset="1" stop-color="' + m[0] + '"/></linearGradient>';
-  let defs = g(uid + "h", true) + g(uid + "v", false)
-    + '<radialGradient id="' + uid + 'r" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="' + m[3] + '"/><stop offset="0.55" stop-color="' + m[2] + '"/><stop offset="1" stop-color="' + m[0] + '"/></radialGradient>';
-  let body = "";
-  const lugFill = "url(#" + uid + "v)";
-  if (st.shape === "round") {
-    // asas
-    const lug = (sx) => "M" + (C + sx * 0.215) + ",0.30 L" + (C + sx * 0.150) + ",0.125 Q" + (C + sx * 0.140) + ",0.105 " + (C + sx * 0.118) + ",0.105 L" + (C + sx * 0.100) + ",0.30 Z";
-    const lugB = (sx) => "M" + (C + sx * 0.215) + ",0.70 L" + (C + sx * 0.150) + ",0.875 Q" + (C + sx * 0.140) + ",0.895 " + (C + sx * 0.118) + ",0.895 L" + (C + sx * 0.100) + ",0.70 Z";
-    [-1, 1].forEach((sx) => { body += '<path d="' + lug(sx) + '" fill="' + lugFill + '" stroke="' + m[4] + '" stroke-width="0.003"/>'; body += '<path d="' + lugB(sx) + '" fill="' + lugFill + '" stroke="' + m[4] + '" stroke-width="0.003"/>'; });
-    // protectores de corona y corona a las 3h
-    body += '<path d="M0.80,0.445 L0.872,0.452 Q0.888,0.456 0.888,0.470 L0.888,0.482 L0.80,0.482 Z" fill="' + lugFill + '" stroke="' + m[4] + '" stroke-width="0.003"/>';
-    body += '<path d="M0.80,0.555 L0.872,0.548 Q0.888,0.544 0.888,0.530 L0.888,0.518 L0.80,0.518 Z" fill="' + lugFill + '" stroke="' + m[4] + '" stroke-width="0.003"/>';
-    body += '<rect x="0.845" y="0.474" width="0.050" height="0.052" rx="0.008" fill="url(#' + uid + 'h)" stroke="' + m[4] + '" stroke-width="0.003"/>';
-    for (let k = 0; k < 5; k++) body += '<path d="M' + (0.852 + k * 0.009) + ',0.476 L' + (0.852 + k * 0.009) + ',0.524" stroke="' + m[4] + '" stroke-width="0.0018"/>';
-    // cuerpo
-    body += '<circle cx="' + C + '" cy="' + C + '" r="0.362" fill="url(#' + uid + 'r)" stroke="' + m[4] + '" stroke-width="0.004"/>';
-    body += '<circle cx="' + C + '" cy="' + C + '" r="0.346" fill="none" stroke="' + m[1] + '" stroke-width="0.003" opacity="0.7"/>';
-  } else {
-    // cojin / cuadrada
-    const rr = st.shape === "cushion" ? 0.11 : 0.035;
-    const lug = (sx, top) => top
-      ? "M" + (C + sx * 0.25) + ",0.26 L" + (C + sx * 0.20) + ",0.115 L" + (C + sx * 0.13) + ",0.115 L" + (C + sx * 0.12) + ",0.26 Z"
-      : "M" + (C + sx * 0.25) + ",0.74 L" + (C + sx * 0.20) + ",0.885 L" + (C + sx * 0.13) + ",0.885 L" + (C + sx * 0.12) + ",0.74 Z";
-    [-1, 1].forEach((sx) => { body += '<path d="' + lug(sx, true) + '" fill="' + lugFill + '" stroke="' + m[4] + '" stroke-width="0.003"/>'; body += '<path d="' + lug(sx, false) + '" fill="' + lugFill + '" stroke="' + m[4] + '" stroke-width="0.003"/>'; });
-    body += '<rect x="0.845" y="0.474" width="0.046" height="0.052" rx="0.008" fill="url(#' + uid + 'h)" stroke="' + m[4] + '" stroke-width="0.003"/>';
-    body += '<rect x="0.138" y="0.138" width="0.724" height="0.724" rx="' + rr + '" fill="url(#' + uid + 'r)" stroke="' + m[4] + '" stroke-width="0.004"/>';
-    body += '<rect x="0.156" y="0.156" width="0.688" height="0.688" rx="' + rr * 0.85 + '" fill="none" stroke="' + m[1] + '" stroke-width="0.003" opacity="0.7"/>';
-  }
-  if (withStockBezel) {
-    // bisel de serie: aro metalico estriado/pulido
-    body += '<circle cx="' + C + '" cy="' + C + '" r="' + KF_RB + '" fill="url(#' + uid + 'r)" stroke="' + m[4] + '" stroke-width="0.003"/>';
-    for (let k = 0; k < 60; k++) {
-      const a = (k / 60) * Math.PI * 2;
-      body += '<path d="M' + (C + Math.cos(a) * (KF_RD + 0.012)) + ',' + (C + Math.sin(a) * (KF_RD + 0.012)) + ' L' + (C + Math.cos(a) * (KF_RB - 0.004)) + ',' + (C + Math.sin(a) * (KF_RB - 0.004)) + '" stroke="' + m[4] + '" stroke-width="0.0016" opacity="0.45"/>';
-    }
-    body += '<circle cx="' + C + '" cy="' + C + '" r="' + (KF_RD + 0.004) + '" fill="' + (st.chapter || m[2]) + '" stroke="' + m[4] + '" stroke-width="0.002"/>';
-  } else {
-    body += '<circle cx="' + C + '" cy="' + C + '" r="' + KF_RB + '" fill="' + m[2] + '"/>';
-  }
-  // chapter ring interior
-  body += '<circle cx="' + C + '" cy="' + C + '" r="' + (KF_RD + 0.001) + '" fill="' + (st.chapter || "#15161a") + '"/>';
-  svg.innerHTML = "<defs>" + defs + "</defs>" + body;
-  return svg;
-}
-function kfCrystalSvg() {
-  const svg = kfSvg("layer-crystal");
-  const uid = "c" + Math.random().toString(36).slice(2, 8);
-  svg.innerHTML = '<defs><linearGradient id="' + uid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.42" stop-color="#fff" stop-opacity="0.06"/><stop offset="0.55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0.04"/></linearGradient>'
-    + '<clipPath id="' + uid + 'c"><circle cx="0.5" cy="0.5" r="' + KF_RD + '"/></clipPath></defs>'
-    + '<circle clip-path="url(#' + uid + 'c)" cx="0.5" cy="0.5" r="' + KF_RD + '" fill="url(#' + uid + ')"/>'
-    + '<path clip-path="url(#' + uid + 'c)" d="M0.25,0.30 Q0.40,0.22 0.56,0.27 Q0.40,0.30 0.27,0.40 Z" fill="#fff" opacity="0.10"/>';
-  return svg;
-}
 function kfSet(el) {
   el.style.left = "0"; el.style.top = "0"; el.style.width = "100%"; el.style.height = "100%";
   el.style.transform = ""; el.style.transformOrigin = "";
 }
+
 
 function paintWatch(viewer) {
   viewer.innerHTML = "";
@@ -371,148 +304,83 @@ function paintWatch(viewer) {
   const dial = selectedDial();
   const hands = selectedHands();
   const bezel = selectedBezel();
-  if (!base && !dial) {
-    viewer.innerHTML = '<p class="viewer-empty">' + t("Elige las piezas y aquí verás tu reloj montado.") + "</p>";
-  } else {
-    const addLayer = (item, cls, src) => {
-      const img = document.createElement("img");
-      img.src = src || layerSrc(item);
-      img.alt = "";
-      img.className = "viewer-layer " + cls;
-      img.onerror = () => { img.onerror = null; img.src = item.image; };
-      viewer.append(img);
-      return img;
-    };
-    // z0 brazalete/correa (paso 1 conjunto o paso 4)
-    const bracelet = selectedBracelet();
-    if (base && bracelet) {
-      const strap = braceletSvg(bracelet, KF_C, KF_C, 0.125, 0.30, 0);
-      viewer.append(strap);
-    }
-    // z1 caja frontal unificada
-    if (base) viewer.append(kfCaseSvg(base, !bezel));
-    // z2 esfera real, circulo exacto r=248
-    if (dial) {
-      const img = addLayer(dial, "layer-dial");
-      const dg = geometry[dial.id] || { cx: 0.5, cy: 0.5, rx: 0.43, ry: 0.43 };
-      const dcx = dg.cx, dcy = dg.cy;
-      const drx = dg.rx || dg.r || 0.43, dry = dg.ry || dg.r || 0.43;
-      affineLayer(img, KF_C, KF_C, dcx, dcy, KF_RD / drx, KF_RD / dry, 0, 0);
-      img.style.clipPath = "circle(" + (Math.max(drx, dry) * 100 + 0.3) + "% at " + dcx * 100 + "% " + dcy * 100 + "%)";
-      const shade = dialShadeSvg(dcx, dcy, drx, dry);
-      viewer.append(shade);
-      affineLayer(shade, KF_C, KF_C, dcx, dcy, KF_RD / drx, KF_RD / dry, 0, 0);
-    }
-    // z3 bisel real entre r=248 y r=330
-    if (bezel && base) {
-      const bg = bezelGeom[bezel.id] || { ro: 0.95 };
-      const bo = (bg.ro || 0.95) / 2;
-      const img = addLayer(bezel, "layer-bezel", "./media-layers/bezels/" + bezel.id + ".png");
-      affineLayer(img, KF_C, KF_C, 0.5, 0.5, KF_RB / bo, KF_RB / bo, 0, 0);
-    }
-    // z4 agujas 10:10
-    if (hands && (dial || base)) {
-      const svg = mountedHandsSvg(hands, KF_C, KF_C, dial ? KF_RD : KF_RD);
-      kfSet(svg);
-      viewer.append(svg);
-    }
-    // z5 brillo de cristal
-    if (dial || base) viewer.append(kfCrystalSvg());
-  }
-  const bracelet2 = selectedBracelet();
-  const parts = [base && base.id, bracelet2 && bracelet2.id, bezel && bezel.id, dial && dial.id, hands && hands.id].filter(Boolean);
-  return parts.length ? (getLang() === "en" ? "Assembly: " : "Montaje: ") + parts.join(" + ") : t("Vista previa del montaje");
-}
-
-function paintWatchLegacy(viewer) {
-  viewer.innerHTML = "";
-  if (isModelOrder()) {
-    const model = selectedModel();
-    const img = document.createElement("img");
-    img.src = model.image;
-    img.alt = model.name;
-    img.className = "viewer-model";
-    viewer.append(img);
-    return model.name + " \u00b7 " + model.id;
-  }
-  const base = baseCase();
-  const dial = selectedDial();
-  const hands = selectedHands();
-  const bezel = selectedBezel();
-  if (!base && !dial) {
-    viewer.innerHTML = '<p class="viewer-empty">' + t("Elige las piezas y aqu\u00ed ver\u00e1s tu reloj montado.") + "</p>";
-  } else {
-    const addLayer = (item, cls, src) => {
-      const img = document.createElement("img");
-      img.src = src || layerSrc(item);
-      img.alt = "";
-      img.className = "viewer-layer " + cls;
-      img.onerror = () => { img.onerror = null; img.src = item.image; };
-      viewer.append(img);
-      return img;
-    };
-    const g = base ? geometry[base.id] : null;
-    const cx = g ? g.cx : 0.5;
-    const cy = g ? g.cy : 0.5;
-    const rx = g ? (g.rx ?? g.r ?? 0.3) : 0.4;
-    const ry = g ? (g.ry ?? g.r ?? 0.3) : 0.4;
-    const rot = g ? (g.rot ?? 0) : 0;
-    const ratio = Math.min(rx, ry) / Math.max(rx, ry);
-    const rotEff = rot; // ángulo del eje de la elipse interior
-    const spin = g ? (g.spin ?? 0) : 0;
-    const tiltRot = g && ratio >= 0.8 ? 0 : rot;
-    // z0 correa/brazalete (solo caja sola + brazalete del paso 4)
-    const bracelet = selectedBracelet();
-    if (base && g && state.mode === "separate" && bracelet) {
-      viewer.append(braceletSvg(bracelet, cx, cy, rx, ry, tiltRot));
-    }
-    // z1 caja
-    if (base) {
-      const img = addLayer(base, "layer-case");
-      img.style.inset = "0";
-      img.style.width = "100%";
-      img.style.height = "100%";
-    }
-    let dcx = 0.5, dcy = 0.5, sx = 1, sy = 1, drx = 0.43, dry = 0.43;
-    // z2 esfera
-    if (dial) {
-      const img = addLayer(dial, "layer-dial");
-      const dg = geometry[dial.id] || { cx: 0.5, cy: 0.5, rx: 0.43, ry: 0.43 };
-      dcx = dg.cx; dcy = dg.cy;
-      drx = dg.rx || dg.r || 0.43;
-      dry = dg.ry || dg.r || 0.43;
-      sx = g ? rx / drx : 0.4 / drx;
-      sy = g ? ry / dry : 0.4 / dry;
-      if (g) affineLayer(img, cx, cy, dcx, dcy, sx, sy, rotEff, spin);
-      else affineLayer(img, 0.5, 0.5, dcx, dcy, sx, sy, 0);
-      if (!g) img.style.clipPath = "circle(44% at 50% 50%)";
-      const shade = dialShadeSvg(dcx, dcy, drx, dry);
-      viewer.append(shade);
-      if (g) affineLayer(shade, cx, cy, dcx, dcy, sx, sy, rotEff, spin);
-      else affineLayer(shade, 0.5, 0.5, dcx, dcy, sx, sy, 0);
-    }
-    // z3 bisel elegido, alineado sobre el bisel de la caja
-    if (bezel && base && g) {
-      const bg = bezelGeom[bezel.id] || { ro: 0.95 };
-      const bo = (bg.ro || 0.95) / 2;
-      const img = addLayer(bezel, "layer-bezel", "./media-layers/bezels/" + bezel.id + ".png");
-      if (g.brx) {
-        // elipse exterior del bisel de la caja medida en la foto
-        affineLayer(img, g.bcx, g.bcy, 0.5, 0.5, g.brx / bo, g.bry / bo, g.brot ?? 0, spin);
-      } else {
-        const outer = g.bezelOuter ?? 1.4;
-        affineLayer(img, cx, cy, 0.5, 0.5, (rx * outer) / bo, (ry * outer) / bo, rotEff, spin);
-      }
-    }
-    // z4 agujas montadas
-    if (hands && (dial || base)) {
-      const svg = mountedHandsSvg(hands, dcx, dcy, dial ? drx : 0.43);
-      viewer.append(svg);
-      if (dial) affineLayer(svg, g ? cx : 0.5, g ? cy : 0.5, dcx, dcy, sx, sy, g ? rotEff : 0, g ? spin : 0);
-      else affineLayer(svg, cx, cy, 0.5, 0.5, rx / 0.43, ry / 0.43, rotEff, spin);
-    }
-  }
   const bracelet = selectedBracelet();
+  if (!base && !dial && !bracelet && !bezel && !hands) {
+    viewer.innerHTML = '<p class="viewer-empty">' + t("Elige las piezas y aquí verás tu reloj montado.") + "</p>";
+    return t("Vista previa del montaje");
+  }
+
+  const addLayer = (item, cls, src, filter) => {
+    const img = document.createElement("img");
+    img.src = src || layerSrc(item);
+    img.alt = "";
+    img.className = "viewer-layer " + cls;
+    if (filter) img.style.filter = filter;
+    if (item && item.image) {
+      img.onerror = () => { img.onerror = null; img.src = item.image; };
+    }
+    viewer.append(img);
+    return img;
+  };
+
+  // z0 correa / brazalete fotorrealista de estudio
+  const strapAsset = studioStrapAsset(bracelet, base);
+  if (strapAsset) {
+    const img = addLayer(null, "layer-strap", strapAsset.src, strapAsset.filter);
+    kfSet(img);
+  }
+
+  // z1.5 interior oscuro de relojería cuando aún no hay esfera elegida
+  if (base && !dial) {
+    const ch = studioChamberSvg();
+    kfSet(ch);
+    viewer.append(ch);
+  }
+
+  // z2 esfera real del catálogo con sombra interior de cristal
+  if (dial) {
+    const img = addLayer(dial, "layer-dial");
+    const dg = geometry[dial.id] || { cx: 0.5, cy: 0.5, rx: 0.43, ry: 0.43 };
+    const dcx = dg.cx, dcy = dg.cy;
+    const drx = dg.rx || dg.r || 0.43, dry = dg.ry || dg.r || 0.43;
+    const targetR = base ? KF_RD : 0.34;
+    affineLayer(img, KF_C, KF_C, dcx, dcy, targetR / drx, targetR / dry, 0, 0);
+    img.style.clipPath = "circle(" + (Math.max(drx, dry) * 100 + 0.3) + "% at " + dcx * 100 + "% " + dcy * 100 + "%)";
+    const shade = dialShadeSvg(dcx, dcy, drx, dry);
+    viewer.append(shade);
+    affineLayer(shade, KF_C, KF_C, dcx, dcy, targetR / drx, targetR / dry, 0, 0);
+  }
+
+  // z1 caja fotorrealista de estudio (va sobre el borde del hueco de la esfera para encaje limpio)
+  const caseAsset = base ? studioCaseAsset(base) : null;
+  if (caseAsset) {
+    const img = addLayer(null, "layer-case-studio", caseAsset.src, caseAsset.filter);
+    kfSet(img);
+  }
+
+  // z3 bisel PNG real (el elegido en paso 3, o el bisel real de serie del conjunto/caja)
+  const activeBezelId = bezel ? bezel.id : (base ? studioStockBezelId(base) : null);
+  if (activeBezelId && (base || bezel)) {
+    const bg = bezelGeom[activeBezelId] || { ro: 0.95 };
+    const bo = (bg.ro || 0.95) / 2;
+    const img = addLayer(bezel || null, "layer-bezel", "./media-layers/bezels/" + activeBezelId + ".png");
+    affineLayer(img, KF_C, KF_C, 0.5, 0.5, KF_RB / bo, KF_RB / bo, 0, 0);
+  }
+
+  // z4 agujas 10:10 con sombra sutil
+  if (hands && (dial || base)) {
+    const svg = mountedHandsSvg(hands, KF_C, KF_C, base ? KF_RD : 0.34);
+    kfSet(svg);
+    viewer.append(svg);
+  }
+
+  // z5 reflejo sutil de cristal de zafiro
+  if (dial || base) {
+    const cr = kfCrystalSvg();
+    kfSet(cr);
+    viewer.append(cr);
+  }
+
   const parts = [base && base.id, state.mode === "separate" && bracelet && bracelet.id, bezel && bezel.id, dial && dial.id, hands && hands.id].filter(Boolean);
   return parts.length ? (getLang() === "en" ? "Assembly: " : "Montaje: ") + parts.join(" + ") : t("Vista previa del montaje");
 }
@@ -954,11 +822,25 @@ function requestCustom() {
 
 function resetConfig() {
   Object.assign(state, {
-    step: 1, setId: null, caseId: null, braceletId: null, dialId: null, handId: null,
-    modelId: null, orderKind: "custom", mode: null, bezelId: null,
-    setCategory: "jubilee", dialCategory: catalog.dialCategories[0].id, handCategory: catalog.handCategories[0].id,
+    step: 1,
+    setId: null,
+    caseId: null,
+    braceletId: null,
+    dialId: null,
+    handId: null,
+    modelId: null,
+    orderKind: "custom",
+    mode: null,
+    bezelId: null,
+    setCategory: "jubilee",
+    braceletCategory: "jubilee",
+    bezelCategory: catalog.bezelCategories[0].id,
+    dialCategory: catalog.dialCategories[0].id,
+    handCategory: catalog.handCategories[0].id,
   });
+  setStatus("");
   render();
+  showToast(t("Configuración reiniciada"));
 }
 
 function formValues() {
