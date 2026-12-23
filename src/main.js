@@ -4,25 +4,27 @@ import { t, price as fmtMoney, getLang, setLang, translateDom } from "./i18n.js"
 import { mountedHandsSvg } from "./hands-svg.js";
 
 const LAST = 7;
-const BRACELETS = [
+const GENERIC_BRACELETS = [
   { id: "jubilee", name: "Brazalete Jubilee", note: "Acero, eslabones Jubilee" },
   { id: "caucho", name: "Correa de caucho", note: "Caucho deportivo" },
   { id: "cuero", name: "Correa de cuero", note: "Piel" },
 ];
-
+const BRACELETS = catalog.bracelets && catalog.bracelets.length ? catalog.bracelets : GENERIC_BRACELETS;
+const braceletKind = (b) => (b ? b.category || b.id : "jubilee");
 const state = {
   step: 1,
   setCategory: "jubilee",
   dialCategory: catalog.dialCategories[0].id,
   bezelCategory: catalog.bezelCategories[0].id,
-  bezelId: null,
+  bezelId: "BISEL-03", // ejemplo montado al abrir (como los configuradores de referencia)
   handCategory: catalog.handCategories[0].id,
-  mode: null, // "set" = conjunto caja+brazalete · "separate" = caja sola + brazalete
-  setId: null,
+  mode: "set", // "set" = conjunto caja+brazalete · "separate" = caja sola + brazalete
+  setId: "CAJA-J1-01",
   caseId: null,
   braceletId: null,
-  dialId: null,
-  handId: null,
+  braceletCategory: "jubilee",
+  dialId: "DIAL-NAUT-02",
+  handId: "AGUJAS-MERC-05",
   modelId: null,
   orderKind: "custom",
   lightboxIndex: 0,
@@ -51,7 +53,7 @@ const baseCase = () => selectedSet() || selectedCase();
 const selectedBracelet = () => {
   if (state.mode === "set") {
     const s = selectedSet();
-    return s ? BRACELETS.find((b) => b.id === s.category) || null : null;
+    return s ? GENERIC_BRACELETS.find((b) => b.id === s.category) || null : null;
   }
   if (state.mode === "separate") return byId(BRACELETS, state.braceletId);
   return null;
@@ -125,7 +127,11 @@ function affineLayer(el, cx, cy, dcx, dcy, sx, sy, rotDeg) {
   el.style.width = "100%";
   el.style.height = "100%";
   el.style.transformOrigin = dcx * 100 + "% " + dcy * 100 + "%";
-  el.style.transform = "translate(" + (cx - dcx) * 100 + "%, " + (cy - dcy) * 100 + "%) rotate(" + rotDeg + "deg) scale(" + sx + ", " + sy + ")";
+  // Proyección: el círculo se aplasta sobre el eje phi (rotDeg) de la elipse de la foto y el contenido
+  // (las 12) gira solo el ángulo spinDeg de la caja en el plano: rotate(phi) scale rotate(spin - phi)
+  const phi = rotDeg || 0;
+  const spin = arguments.length > 7 && arguments[7] != null ? arguments[7] : phi;
+  el.style.transform = "translate(" + (cx - dcx) * 100 + "%, " + (cy - dcy) * 100 + "%) rotate(" + phi + "deg) scale(" + sx + ", " + sy + ") rotate(" + (spin - phi) + "deg)";
 }
 
 function braceletSvg(kind, cx, cy, rx, ry, rotDeg) {
@@ -216,12 +222,13 @@ function paintWatch(viewer) {
     const ry = g ? (g.ry ?? g.r ?? 0.3) : 0.4;
     const rot = g ? (g.rot ?? 0) : 0;
     const ratio = Math.min(rx, ry) / Math.max(rx, ry);
-    const rotEff = g && ratio >= 0.9 ? 0 : rot;
+    const rotEff = rot; // ángulo del eje de la elipse interior
+    const spin = g ? (g.spin ?? 0) : 0;
     const tiltRot = g && ratio >= 0.8 ? 0 : rot;
     // z0 correa/brazalete (solo caja sola + brazalete del paso 4)
     const bracelet = selectedBracelet();
     if (base && g && state.mode === "separate" && bracelet) {
-      viewer.append(braceletSvg(bracelet.id, cx, cy, rx, ry, tiltRot));
+      viewer.append(braceletSvg(braceletKind(bracelet), cx, cy, rx, ry, tiltRot));
     }
     // z1 caja
     if (base) {
@@ -240,28 +247,33 @@ function paintWatch(viewer) {
       dry = dg.ry || dg.r || 0.43;
       sx = g ? rx / drx : 0.4 / drx;
       sy = g ? ry / dry : 0.4 / dry;
-      if (g) affineLayer(img, cx, cy, dcx, dcy, sx, sy, rotEff);
+      if (g) affineLayer(img, cx, cy, dcx, dcy, sx, sy, rotEff, spin);
       else affineLayer(img, 0.5, 0.5, dcx, dcy, sx, sy, 0);
       if (!g) img.style.clipPath = "circle(44% at 50% 50%)";
       const shade = dialShadeSvg(dcx, dcy, drx, dry);
       viewer.append(shade);
-      if (g) affineLayer(shade, cx, cy, dcx, dcy, sx, sy, rotEff);
+      if (g) affineLayer(shade, cx, cy, dcx, dcy, sx, sy, rotEff, spin);
       else affineLayer(shade, 0.5, 0.5, dcx, dcy, sx, sy, 0);
     }
     // z3 bisel elegido, alineado sobre el bisel de la caja
     if (bezel && base && g) {
       const bg = bezelGeom[bezel.id] || { ro: 0.95 };
       const bo = (bg.ro || 0.95) / 2;
-      const outer = g.bezelOuter ?? 1.4;
       const img = addLayer(bezel, "layer-bezel", "./media-layers/bezels/" + bezel.id + ".png");
-      affineLayer(img, cx, cy, 0.5, 0.5, (rx * outer) / bo, (ry * outer) / bo, rotEff);
+      if (g.brx) {
+        // elipse exterior del bisel de la caja medida en la foto
+        affineLayer(img, g.bcx, g.bcy, 0.5, 0.5, g.brx / bo, g.bry / bo, g.brot ?? 0, spin);
+      } else {
+        const outer = g.bezelOuter ?? 1.4;
+        affineLayer(img, cx, cy, 0.5, 0.5, (rx * outer) / bo, (ry * outer) / bo, rotEff, spin);
+      }
     }
     // z4 agujas montadas
     if (hands && (dial || base)) {
       const svg = mountedHandsSvg(hands, dcx, dcy, dial ? drx : 0.43);
       viewer.append(svg);
-      if (dial) affineLayer(svg, g ? cx : 0.5, g ? cy : 0.5, dcx, dcy, sx, sy, g ? rotEff : 0);
-      else affineLayer(svg, cx, cy, 0.5, 0.5, rx / 0.43, ry / 0.43, rotEff);
+      if (dial) affineLayer(svg, g ? cx : 0.5, g ? cy : 0.5, dcx, dcy, sx, sy, g ? rotEff : 0, g ? spin : 0);
+      else affineLayer(svg, cx, cy, 0.5, 0.5, rx / 0.43, ry / 0.43, rotEff, spin);
     }
   }
   const bracelet = selectedBracelet();
@@ -275,7 +287,8 @@ function renderViewer() {
   if (isModelOrder()) return;
   const hands = selectedHands();
   const bezel = selectedBezel();
-  if (hands || bezel) {
+  const brPhoto = state.mode === "separate" ? selectedBracelet() : null;
+  if ((hands || bezel || (brPhoto && brPhoto.image)) && (baseCase() || selectedDial())) {
     els.viewerHands.hidden = false;
     els.viewerHands.innerHTML = "";
     if (bezel) {
@@ -296,6 +309,16 @@ function renderViewer() {
       txt.innerHTML = "<strong></strong><small></small>";
       txt.querySelector("strong").textContent = t("Agujas elegidas");
       txt.querySelector("small").textContent = hands.name + " \u00b7 " + hands.id;
+      els.viewerHands.append(img, txt);
+    }
+    if (brPhoto && brPhoto.image) {
+      const img = document.createElement("img");
+      img.src = brPhoto.image;
+      img.alt = brPhoto.name;
+      const txt = document.createElement("div");
+      txt.innerHTML = "<strong></strong><small></small>";
+      txt.querySelector("strong").textContent = t("Brazalete elegido");
+      txt.querySelector("small").textContent = brPhoto.name + " \u00b7 " + brPhoto.id;
       els.viewerHands.append(img, txt);
     }
   }
@@ -374,6 +397,10 @@ function renderTabs() {
   if (s === 1) {
     catalog.caseCategories.filter((c) => c.id !== "solo").forEach((c) => {
       els.tabs.append(tabButton(c.label, c.id === state.setCategory, () => { state.setCategory = c.id; render(); }));
+    });
+  } else if (s === 4 && !(state.mode === "set" && selectedSet())) {
+    (catalog.braceletCategories || []).forEach((c) => {
+      els.tabs.append(tabButton(t(c.label), c.id === state.braceletCategory, () => { state.braceletCategory = c.id; render(); }));
     });
   } else if (s === 3 && baseCase()) {
     catalog.bezelCategories.forEach((c) => {
@@ -471,7 +498,7 @@ function renderOptions() {
     note(state.caseId
       ? t("Elige el brazalete o la correa para tu caja: Jubilee, Caucho o Cuero.")
       : t("Elige el brazalete o la correa (Jubilee, Caucho o Cuero). Si aún no has elegido caja, hazlo en el paso 1 (conjunto) o en el paso 2 (caja sola)."));
-    BRACELETS.forEach((b) => {
+    BRACELETS.filter((b) => !b.category || b.category === state.braceletCategory).forEach((b) => {
       els.grid.append(optionButton(b, state.mode === "separate" && state.braceletId === b.id, () => {
         state.mode = "separate";
         state.setId = null;
@@ -725,7 +752,7 @@ function orderSummaryText() {
     } else {
       lines.push(t("Caja") + ": " + ref(selectedCase()));
       const b = selectedBracelet();
-      lines.push(t("Brazalete") + ": " + (b ? t(b.name) : t("Sin elegir")));
+      lines.push(t("Brazalete") + ": " + (b ? t(b.name) + (b.image ? " (" + b.id + ")" : "") : t("Sin elegir")));
     }
     const base = baseCase();
     const bz = selectedBezel();

@@ -1,5 +1,212 @@
 /* Catálogo generado por scripts/process_assets.py — no editar a mano. */
 export const catalog = {
+  "braceletCategories": [{"id": "jubilee", "label": "Jubilee"}, {"id": "caucho", "label": "Caucho"}, {"id": "cuero", "label": "Cuero"}],
+  "bracelets": [
+    {
+      "id": "CORREA-CUERO-01",
+      "name": "Correa de cuero marrón, hebilla plateada",
+      "category": "cuero",
+      "image": "./media/bracelets/CORREA-CUERO-01.webp"
+    },
+    {
+      "id": "CORREA-CUERO-02",
+      "name": "Correa de cuero marrón, hebilla dorada",
+      "category": "cuero",
+      "image": "./media/bracelets/CORREA-CUERO-02.webp"
+    },
+    {
+      "id": "CORREA-CUERO-03",
+      "name": "Correa de cuero marrón, hebilla negra",
+      "category": "cuero",
+      "image": "./media/bracelets/CORREA-CUERO-03.webp"
+    },
+    {
+      "id": "CORREA-CUERO-04",
+      "name": "Correa de cuero negra, hebilla negra",
+      "category": "cuero",
+      "image": "./media/bracelets/CORREA-CUERO-04.webp"
+    },
+    {
+      "id": "CORREA-CUERO-05",
+      "name": "Correa de cuero marrón oscuro, hebilla plateada",
+      "category": "cuero",
+      "image": "./media/bracelets/CORREA-CUERO-05.webp"
+    },
+    {
+      "id": "CORREA-CUERO-06",
+      "name": "Correa de cuero negra, hebilla plateada",
+      "category": "cuero",
+      "image": "./media/bracelets/CORREA-CUERO-06.webp"
+    },
+    {
+      "id": "CORREA-CUERO-07",
+      "name": "Correa de cuero marrón claro, hebilla plateada",
+      "category": "cuero",
+      "image": "./media/bracelets/CORREA-CUERO-07.webp"
+    },
+    {
+      "id": "CORREA-CUERO-08",
+      "name": "Correa de cuero gris, hebilla plateada",
+      "category": "cuero",
+      "image": "./media/bracelets/CORREA-CUERO-08.webp"
+    },
+    {
+      "id": "CORREA-CUERO-09",
+      "name": "Correa de cuero gris, hebilla dorada",
+      "category": "cuero",
+      "image": "./media/bracelets/CORREA-CUERO-09.webp"
+    },
+    {
+      "id": "CORREA-CUERO-10",
+      "name": "Correa de cuero marrón envejecido, hebilla plateada",
+      "category": "cuero",
+      "image": "./media/bracelets/CORREA-CUERO-10.webp"
+    },
+    {
+      "id": "CORREA-CUERO-11",
+      "name": "Correa de cuero marrón vintage, hebilla plateada",
+      "category": "cuero",
+      "image": "./media/bracelets/CORREA-CUERO-11.webp"
+    },
+    {
+      "id": "CORREA-CUERO-12",
+      "name": "Correa de cuero verde oliva, hebilla plateada",
+      "category": "cuero",
+      "image": "./media/bracelets/CORREA-CUERO-12.webp"
+    },
+    {
+      "id": "CORREA-CUERO-13",
+      "name": "Correa de cuero azul, hebilla plateada",
+      "category": "cuero",
+      "image": "./media/bracelets/CORREA-CUERO-13.webp"
+    },
+    {
+      "id": "CORREA-CUERO-14",
+      "name": "Correa de cuero negra lisa, hebilla plateada",
+      "category": "cuero",
+      "image": "./media/bracelets/CORREA-CUERO-14.webp"
+    },
+    {
+      "id": "CORREA-CUERO-15",
+      "name": "Correa de cuero marrón chocolate, hebilla plateada",
+      "category": "cuero",
+      "image": "./media/bracelets/CORREA-CUERO-15.webp"
+    },
+    {
+      "id": "BRAZ-JUB-16",
+      "name": "Brazalete Jubilee acero",
+      "category": "jubilee",
+      "image": "./media/bracelets/BRAZ-JUB-16.webp"
+    },
+    {
+      "id": "BRAZ-JUB-17",
+      "name": "Brazalete Jubilee bicolor acero y oro",
+      "category": "jubilee",
+      "image": "./media/bracelets/BRAZ-JUB-17.webp"
+    },
+    {
+      "id": "BRAZ-JUB-18",
+      "name": "Brazalete Jubilee dorado",
+      "category": "jubilee",
+      "image": "./media/bracelets/BRAZ-JUB-18.webp"
+    },
+    {
+      "id": "BRAZ-JUB-19",
+      "name": "Brazalete de acero negro",
+      "category": "jubilee",
+      "image": "./media/bracelets/BRAZ-JUB-19.webp"
+    },
+    {
+      "id": "BRAZ-JUB-20A",
+      "name": "Brazalete Jubilee negro",
+      "category": "jubilee",
+      "image": "./media/bracelets/BRAZ-JUB-20A.webp"
+    },
+    {
+      "id": "BRAZ-JUB-20B",
+      "name": "Brazalete Jubilee bicolor acero y oro rosa",
+      "category": "jubilee",
+      "image": "./media/bracelets/BRAZ-JUB-20B.webp"
+    },
+    {
+      "id": "BRAZ-JUB-20C",
+      "name": "Brazalete Jubilee acero plateado",
+      "category": "jubilee",
+      "image": "./media/bracelets/BRAZ-JUB-20C.webp"
+    },
+    {
+      "id": "BRAZ-JUB-20D",
+      "name": "Brazalete Jubilee bicolor acero y oro",
+      "category": "jubilee",
+      "image": "./media/bracelets/BRAZ-JUB-20D.webp"
+    },
+    {
+      "id": "BRAZ-JUB-20E",
+      "name": "Brazalete Jubilee oro rosa",
+      "category": "jubilee",
+      "image": "./media/bracelets/BRAZ-JUB-20E.webp"
+    },
+    {
+      "id": "BRAZ-JUB-21",
+      "name": "Brazalete de acero plateado con cierre",
+      "category": "jubilee",
+      "image": "./media/bracelets/BRAZ-JUB-21.webp"
+    },
+    {
+      "id": "BRAZ-JUB-22",
+      "name": "Brazalete Oyster acero",
+      "category": "jubilee",
+      "image": "./media/bracelets/BRAZ-JUB-22.webp"
+    },
+    {
+      "id": "BRAZ-JUB-23",
+      "name": "Brazalete Oyster bicolor acero y oro",
+      "category": "jubilee",
+      "image": "./media/bracelets/BRAZ-JUB-23.webp"
+    },
+    {
+      "id": "BRAZ-JUB-24",
+      "name": "Brazalete Oyster bicolor acero y oro rosa",
+      "category": "jubilee",
+      "image": "./media/bracelets/BRAZ-JUB-24.webp"
+    },
+    {
+      "id": "BRAZ-JUB-25",
+      "name": "Brazalete Oyster acero pulido",
+      "category": "jubilee",
+      "image": "./media/bracelets/BRAZ-JUB-25.webp"
+    },
+    {
+      "id": "BRAZ-JUB-26",
+      "name": "Brazalete Oyster acero cepillado",
+      "category": "jubilee",
+      "image": "./media/bracelets/BRAZ-JUB-26.webp"
+    },
+    {
+      "id": "BRAZ-JUB-27",
+      "name": "Brazalete Jubilee acero con cierre",
+      "category": "jubilee",
+      "image": "./media/bracelets/BRAZ-JUB-27.webp"
+    },
+    {
+      "id": "BRAZ-JUB-28",
+      "name": "Brazalete Oyster acero con cierre desplegable",
+      "category": "jubilee",
+      "image": "./media/bracelets/BRAZ-JUB-28.webp"
+    },
+    {
+      "id": "BRAZ-JUB-29",
+      "name": "Brazalete Oyster acero cepillado con cierre",
+      "category": "jubilee",
+      "image": "./media/bracelets/BRAZ-JUB-29.webp"
+    },
+    {
+      "id": "caucho",
+      "name": "Correa de caucho",
+      "note": "Caucho deportivo",
+      "category": "caucho"
+    }
+  ],
   "cases": [
     {
       "id": "CAJA-J1-01",
