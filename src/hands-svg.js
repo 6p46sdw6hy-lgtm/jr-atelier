@@ -42,7 +42,9 @@ export function mountedHandsSvg(item, cx, cy, R) {
   const id = uid();
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
-  svg.setAttribute("viewBox", "0 0 1 1");
+  svg.setAttribute("viewBox", "0 0 1000 1000");
+  svg.setAttribute("width", "100%");
+  svg.setAttribute("height", "100%");
   svg.setAttribute("class", "viewer-layer layer-hands");
   svg.setAttribute("aria-hidden", "true");
   const g = (rot, inner) => '<g transform="rotate(' + rot + ')">' + inner + "</g>";
@@ -72,10 +74,9 @@ export function mountedHandsSvg(item, cx, cy, R) {
     + '<circle cx="0" cy="0.13" r="0.018" fill="none" stroke="' + mid + '" stroke-width="0.006"/>'
     + '<path d="M0,-0.56 L0,-0.66" stroke="' + lume + '" stroke-width="0.012"/>';
   svg.innerHTML = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="0">'
-    + '<stop offset="0" stop-color="' + lo + '"/><stop offset="0.45" stop-color="' + hi + '"/><stop offset="1" stop-color="' + mid + '"/></linearGradient>'
-    + '<filter id="' + id + 's" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0.012" dy="0.018" stdDeviation="0.012" flood-color="#000" flood-opacity="0.45"/></filter></defs>'
-    + '<g transform="translate(' + cx + ' ' + cy + ') scale(' + R + ')"><g filter="url(#' + id + 's)">'
+    + '<stop offset="0" stop-color="' + lo + '"/><stop offset="0.45" stop-color="' + hi + '"/><stop offset="1" stop-color="' + mid + '"/></linearGradient></defs>'
+    + '<g transform="translate(' + (cx * 1000) + ' ' + (cy * 1000) + ') scale(' + (R * 1000) + ')">'
     + g(300, hour) + g(60, minute) + g(222, second)
-    + '</g><circle r="0.04" fill="' + mid + '" stroke="' + lo + '" stroke-width="0.006"/><circle r="0.018" fill="' + hi + '"/></g>';
+    + '<circle r="0.042" fill="' + mid + '" stroke="' + lo + '" stroke-width="0.006"/><circle r="0.02" fill="' + hi + '"/></g>';
   return svg;
 }
