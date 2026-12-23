@@ -134,40 +134,96 @@ function affineLayer(el, cx, cy, dcx, dcy, sx, sy, rotDeg) {
   el.style.transform = "translate(" + (cx - dcx) * 100 + "%, " + (cy - dcy) * 100 + "%) rotate(" + phi + "deg) scale(" + sx + ", " + sy + ") rotate(" + (spin - phi) + "deg)";
 }
 
-function braceletSvg(kind, cx, cy, rx, ry, rotDeg) {
+function braceletStyle(b) {
+  const cat = b ? (b.category || b.id) : "jubilee";
+  const name = ((b && b.name) || "").toLowerCase();
+  const id = (b && b.id) || "";
+  if (cat === "caucho") return { cat, finish: "caucho" };
+  if (cat === "cuero") {
+    let c = ["#7a4a26", "#9a6236", "#5a3319", "#e0c49a"]; // cognac
+    if (/negro/.test(name)) c = ["#141416", "#2a2a2d", "#0b0b0c", "#b9a98c"];
+    else if (/azul/.test(name)) c = ["#1d2b4a", "#2f4470", "#131d36", "#c9b48a"];
+    else if (/oliva/.test(name)) c = ["#4f5232", "#6b6d45", "#383a22", "#e0d3b0"];
+    else if (/gris/.test(name)) c = ["#6d6a64", "#8a867f", "#4f4d49", "#e6dcc8"];
+    else if (/oscuro|chocolate/.test(name)) c = ["#3a2216", "#553423", "#28160d", "#c9a77c"];
+    else if (/claro/.test(name)) c = ["#a8703d", "#c48a52", "#7d4f27", "#f0dcbc"];
+    return { cat, finish: "cuero", c, bid: id };
+  }
+  let finish = "steel";
+  if (/bicolor.*rosa/.test(name)) finish = "two-rose";
+  else if (/bicolor/.test(name)) finish = "two-gold";
+  else if (/oro rosa/.test(name)) finish = "rose";
+  else if (/dorado/.test(name)) finish = "gold";
+  else if (/negro/.test(name)) finish = "black";
+  const oyster = /oyster/.test(name) || /^BRAZ-JUB-2[1-9]$/.test(id) && !/jubilee/.test(name);
+  return { cat: "jubilee", finish, links: oyster ? 3 : 5, bid: id };
+}
+
+const METAL = {
+  steel: { side: ["#8d9299", "#e6e8eb", "#b4b9c0", "#f4f5f7"], mid: ["#8d9299", "#e6e8eb", "#b4b9c0", "#f4f5f7"], line: "#6f747b", midLine: "#7c8188" },
+  "two-gold": { side: ["#8d9299", "#e6e8eb", "#b4b9c0", "#f4f5f7"], mid: ["#a67c1e", "#f1d27a", "#d4a93a", "#fbe9a8"], line: "#6f747b", midLine: "#9a7420" },
+  "two-rose": { side: ["#8d9299", "#e6e8eb", "#b4b9c0", "#f4f5f7"], mid: ["#a8664f", "#f2c3b0", "#d68d74", "#fbe0d4"], line: "#6f747b", midLine: "#9c6049" },
+  gold: { side: ["#a67c1e", "#f1d27a", "#d4a93a", "#fbe9a8"], mid: ["#a67c1e", "#f1d27a", "#d4a93a", "#fbe9a8"], line: "#8f6a18", midLine: "#9a7420" },
+  rose: { side: ["#a8664f", "#f2c3b0", "#d68d74", "#fbe0d4"], mid: ["#a8664f", "#f2c3b0", "#d68d74", "#fbe0d4"], line: "#94583f", midLine: "#9c6049" },
+  black: { side: ["#0d0d0f", "#3a3b40", "#1d1e21", "#4a4b51"], mid: ["#0d0d0f", "#3a3b40", "#1d1e21", "#4a4b51"], line: "#050506", midLine: "#2a2b2f" },
+};
+
+function braceletSvg(bracelet, cx, cy, rx, ry, rotDeg) {
+  const st = typeof bracelet === "string" ? braceletStyle({ id: bracelet, category: bracelet }) : braceletStyle(bracelet);
   const NS = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(NS, "svg");
   svg.setAttribute("viewBox", "0 0 1 1");
   svg.setAttribute("class", "viewer-layer layer-strap");
   svg.setAttribute("aria-hidden", "true");
-  const id = "b" + Math.random().toString(36).slice(2, 8);
+  svg.setAttribute("data-bracelet", (bracelet && bracelet.id) || String(bracelet));
+  svg.setAttribute("data-finish", st.finish + (st.links ? "-" + st.links : ""));
+  const uid = "b" + Math.random().toString(36).slice(2, 8);
   const wTop = rx * 1.02, wEnd = rx * 0.86;
   const yTop = cy - ry * 0.55, yBot = cy + ry * 0.55;
   const band = (w1, w2, y1, y2) => "M" + (cx - w1) + "," + y1 + " L" + (cx + w1) + "," + y1 + " L" + (cx + w2) + "," + y2 + " L" + (cx - w2) + "," + y2 + " Z";
+  const grad = (gid, c) => '<linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="0.2" stop-color="' + c[1] + '"/><stop offset="0.45" stop-color="' + c[2] + '"/><stop offset="0.6" stop-color="' + c[3] + '"/><stop offset="0.85" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[0] + '"/></linearGradient>';
   let defs = "", body = "";
-  if (kind === "jubilee") {
-    defs = '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d9299"/><stop offset="0.18" stop-color="#e6e8eb"/><stop offset="0.36" stop-color="#b4b9c0"/><stop offset="0.5" stop-color="#f4f5f7"/><stop offset="0.64" stop-color="#b4b9c0"/><stop offset="0.82" stop-color="#e6e8eb"/><stop offset="1" stop-color="#8d9299"/></linearGradient>';
-    body += '<path d="' + band(wTop, wEnd, yTop, -0.02) + '" fill="url(#' + id + ')"/>';
-    body += '<path d="' + band(wTop, wEnd, yBot, 1.02) + '" fill="url(#' + id + ')"/>';
-    for (let y = yTop - 0.035; y > -0.02; y -= 0.035) body += '<path d="M' + (cx - wTop) + ',' + y + ' L' + (cx + wTop) + ',' + y + '" stroke="#6f747b" stroke-width="0.004"/>';
-    for (let y = yBot + 0.035; y < 1.02; y += 0.035) body += '<path d="M' + (cx - wTop) + ',' + y + ' L' + (cx + wTop) + ',' + y + '" stroke="#6f747b" stroke-width="0.004"/>';
-    body += '<path d="M' + (cx - wTop * 0.55) + ',' + yTop + ' L' + (cx - wEnd * 0.55) + ',-0.02 M' + (cx + wTop * 0.55) + ',' + yTop + ' L' + (cx + wEnd * 0.55) + ',-0.02" stroke="#7c8188" stroke-width="0.003"/>';
-    body += '<path d="M' + (cx - wTop * 0.55) + ',' + yBot + ' L' + (cx - wEnd * 0.55) + ',1.02 M' + (cx + wTop * 0.55) + ',' + yBot + ' L' + (cx + wEnd * 0.55) + ',1.02" stroke="#7c8188" stroke-width="0.003"/>';
-  } else if (kind === "caucho") {
-    defs = '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b0c0e"/><stop offset="0.25" stop-color="#2c2f34"/><stop offset="0.5" stop-color="#1a1c20"/><stop offset="0.75" stop-color="#2c2f34"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient>';
-    body += '<path d="' + band(wTop, wEnd, yTop, -0.02) + '" fill="url(#' + id + ')"/>';
-    body += '<path d="' + band(wTop, wEnd, yBot, 1.02) + '" fill="url(#' + id + ')"/>';
+  if (st.cat === "jubilee") {
+    const m = METAL[st.finish] || METAL.steel;
+    const oyster = st.links === 3;
+    const midFrac = oyster ? 0.5 : 0.3; // mitad del ancho ocupada por los eslabones centrales (Oyster 1 central ancho, Jubilee 3 centrales)
+    defs = grad(uid + "s", m.side) + grad(uid + "m", m.mid);
+    // bandas: laterales
+    body += '<path d="' + band(wTop, wEnd, yTop, -0.02) + '" fill="url(#' + uid + 's)"/>';
+    body += '<path d="' + band(wTop, wEnd, yBot, 1.02) + '" fill="url(#' + uid + 'm)"/>'.replace(uid + "m", uid + "s");
+    // centro
+    const cb = (f1, f2, y1, y2) => "M" + (cx - wTop * f1) + "," + y1 + " L" + (cx + wTop * f1) + "," + y1 + " L" + (cx + wEnd * f2) + "," + y2 + " L" + (cx - wEnd * f2) + "," + y2 + " Z";
+    if (st.finish.startsWith("two")) {
+      body += '<path d="' + cb(midFrac, midFrac, yTop, -0.02) + '" fill="url(#' + uid + 'm)"/>';
+      body += '<path d="' + cb(midFrac, midFrac, yBot, 1.02) + '" fill="url(#' + uid + 'm)"/>';
+    }
+    // separaciones entre eslabones (columnas)
+    const cols = oyster ? [-0.5, 0.5] : [-0.6, -0.3, 0.3, 0.6];
+    cols.forEach((f) => {
+      body += '<path d="M' + (cx + wTop * f) + ',' + yTop + ' L' + (cx + wEnd * f) + ',-0.02 M' + (cx + wTop * f) + ',' + yBot + ' L' + (cx + wEnd * f) + ',1.02" stroke="' + m.midLine + '" stroke-width="0.0035"/>';
+    });
+    // separaciones entre filas
+    const step = oyster ? 0.06 : 0.035;
+    for (let y = yTop - step; y > -0.02; y -= step) body += '<path d="M' + (cx - wTop) + ',' + y + ' L' + (cx + wTop) + ',' + y + '" stroke="' + m.line + '" stroke-width="0.004"/>';
+    for (let y = yBot + step; y < 1.02; y += step) body += '<path d="M' + (cx - wTop) + ',' + y + ' L' + (cx + wTop) + ',' + y + '" stroke="' + m.line + '" stroke-width="0.004"/>';
+    body += '<path d="' + band(wTop, wEnd, yTop, -0.02) + '" fill="none" stroke="' + m.line + '" stroke-width="0.003"/>';
+    body += '<path d="' + band(wTop, wEnd, yBot, 1.02) + '" fill="none" stroke="' + m.line + '" stroke-width="0.003"/>';
+  } else if (st.cat === "caucho") {
+    defs = grad(uid, ["#0b0c0e", "#2c2f34", "#1a1c20", "#2c2f34"]);
+    body += '<path d="' + band(wTop, wEnd, yTop, -0.02) + '" fill="url(#' + uid + ')"/>';
+    body += '<path d="' + band(wTop, wEnd, yBot, 1.02) + '" fill="url(#' + uid + ')"/>';
     for (let k = -4; k <= 4; k++) {
       const x1 = cx + k * wTop * 0.2, x2 = cx + k * wEnd * 0.2;
       body += '<path d="M' + x1 + ',' + yTop + ' L' + x2 + ',-0.02 M' + x1 + ',' + yBot + ' L' + x2 + ',1.02" stroke="#3a3e45" stroke-width="0.006" opacity="0.8"/>';
     }
   } else {
-    defs = '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b2416"/><stop offset="0.3" stop-color="#6b452b"/><stop offset="0.55" stop-color="#5a3822"/><stop offset="1" stop-color="#352013"/></linearGradient>';
-    body += '<path d="' + band(wTop, wEnd * 0.92, yTop, -0.02) + '" fill="url(#' + id + ')"/>';
-    body += '<path d="' + band(wTop, wEnd * 0.92, yBot, 1.02) + '" fill="url(#' + id + ')"/>';
-    const st = ' stroke="#d8c3a0" stroke-width="0.004" stroke-dasharray="0.012 0.009" fill="none"';
-    body += '<path d="M' + (cx - wTop * 0.86) + ',' + yTop + ' L' + (cx - wEnd * 0.78) + ',-0.02"' + st + '/><path d="M' + (cx + wTop * 0.86) + ',' + yTop + ' L' + (cx + wEnd * 0.78) + ',-0.02"' + st + '/>';
-    body += '<path d="M' + (cx - wTop * 0.86) + ',' + yBot + ' L' + (cx - wEnd * 0.78) + ',1.02"' + st + '/><path d="M' + (cx + wTop * 0.86) + ',' + yBot + ' L' + (cx + wEnd * 0.78) + ',1.02"' + st + '/>';
+    const c = st.c;
+    defs = grad(uid, c);
+    body += '<path d="' + band(wTop, wEnd * 0.92, yTop, -0.02) + '" fill="url(#' + uid + ')"/>';
+    body += '<path d="' + band(wTop, wEnd * 0.92, yBot, 1.02) + '" fill="url(#' + uid + ')"/>';
+    const s = ' stroke="' + c[3] + '" stroke-width="0.004" stroke-dasharray="0.012 0.009" fill="none"';
+    body += '<path d="M' + (cx - wTop * 0.86) + ',' + yTop + ' L' + (cx - wEnd * 0.78) + ',-0.02"' + s + '/><path d="M' + (cx + wTop * 0.86) + ',' + yTop + ' L' + (cx + wEnd * 0.78) + ',-0.02"' + s + '/>';
+    body += '<path d="M' + (cx - wTop * 0.86) + ',' + yBot + ' L' + (cx - wEnd * 0.78) + ',1.02"' + s + '/><path d="M' + (cx + wTop * 0.86) + ',' + yBot + ' L' + (cx + wEnd * 0.78) + ',1.02"' + s + '/>';
   }
   svg.innerHTML = "<defs>" + defs + '</defs><g transform="rotate(' + rotDeg + " " + cx + " " + cy + ')">' + body + "</g>";
   return svg;
@@ -228,7 +284,7 @@ function paintWatch(viewer) {
     // z0 correa/brazalete (solo caja sola + brazalete del paso 4)
     const bracelet = selectedBracelet();
     if (base && g && state.mode === "separate" && bracelet) {
-      viewer.append(braceletSvg(braceletKind(bracelet), cx, cy, rx, ry, tiltRot));
+      viewer.append(braceletSvg(bracelet, cx, cy, rx, ry, tiltRot));
     }
     // z1 caja
     if (base) {
