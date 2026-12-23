@@ -1,5 +1,5 @@
 import { catalog } from "./catalog.js";
-import { siteConfig, movementForDial, movementForModel, formatPrice } from "./config.js";
+import { siteConfig, movementForDial, movementForModel } from "./config.js";
 import { t, price as fmtMoney, getLang, setLang, translateDom } from "./i18n.js";
 import { mountedHandsSvg } from "./hands-svg.js";
 
@@ -48,6 +48,7 @@ let mobileViewerCollapsed = false;
 
 let geometry = {};
 
+const code = (id) => (id === "caucho" ? "CORREA-CAUCHO" : id);
 const byId = (list, id) => list.find((item) => item.id === id) || null;
 const selectedSet = () => (state.mode === "set" ? byId(catalog.cases, state.setId) : null);
 const selectedCase = () => (state.mode === "separate" ? byId(catalog.cases, state.caseId) : null);
@@ -297,10 +298,10 @@ function paintWatch(viewer) {
     const model = selectedModel();
     const img = document.createElement("img");
     img.src = model.image;
-    img.alt = model.name;
+    img.alt = t(model.name);
     img.className = "viewer-model";
     viewer.append(img);
-    return model.name + " · " + model.id;
+    return t(model.name) + " · " + model.id;
   }
   const base = baseCase();
   const dial = selectedDial();
@@ -383,7 +384,7 @@ function paintWatch(viewer) {
     viewer.append(cr);
   }
 
-  const parts = [base && base.id, state.braceletId && bracelet && bracelet.id, bezel && bezel.id, dial && dial.id, hands && hands.id].filter(Boolean);
+  const parts = [base && base.id, state.braceletId && bracelet && code(bracelet.id), bezel && bezel.id, dial && dial.id, hands && hands.id].filter(Boolean);
   return parts.length ? (getLang() === "en" ? "Assembly: " : "Montaje: ") + parts.join(" + ") : t("Vista previa del montaje");
 }
 
@@ -417,7 +418,7 @@ function renderViewer() {
       const txt = document.createElement("div");
       txt.innerHTML = "<strong></strong><small></small>";
       txt.querySelector("strong").textContent = t("Bisel elegido");
-      txt.querySelector("small").textContent = bezel.name + " \u00b7 " + bezel.id;
+      txt.querySelector("small").textContent = t(bezel.name) + " \u00b7 " + bezel.id;
       els.viewerHands.append(img, txt);
     }
     if (hands) {
@@ -427,7 +428,7 @@ function renderViewer() {
       const txt = document.createElement("div");
       txt.innerHTML = "<strong></strong><small></small>";
       txt.querySelector("strong").textContent = t("Agujas elegidas");
-      txt.querySelector("small").textContent = hands.name + " \u00b7 " + hands.id;
+      txt.querySelector("small").textContent = t(hands.name) + " \u00b7 " + hands.id;
       els.viewerHands.append(img, txt);
     }
     if (brPhoto && brPhoto.image) {
@@ -437,7 +438,7 @@ function renderViewer() {
       const txt = document.createElement("div");
       txt.innerHTML = "<strong></strong><small></small>";
       txt.querySelector("strong").textContent = t("Brazalete elegido");
-      txt.querySelector("small").textContent = brPhoto.name + " \u00b7 " + brPhoto.id;
+      txt.querySelector("small").textContent = t(brPhoto.name) + " \u00b7 " + code(brPhoto.id);
       els.viewerHands.append(img, txt);
     }
   }
@@ -492,7 +493,7 @@ function optionButton(item, selected, onClick, extra) {
   const name = document.createElement("span");
   name.textContent = t(item.name);
   const small = document.createElement("small");
-  small.textContent = item.image ? item.id : t(item.note || "");
+  small.textContent = item.image ? code(item.id) : t(item.note || "");
   button.append(name, small);
   if (extra) {
     const tag = document.createElement("small");
@@ -515,7 +516,7 @@ function renderTabs() {
   const s = state.step;
   if (s === 1) {
     catalog.caseCategories.filter((c) => c.id !== "solo").forEach((c) => {
-      els.tabs.append(tabButton(c.label, c.id === state.setCategory, () => { state.setCategory = c.id; render(); }));
+      els.tabs.append(tabButton(t(c.label), c.id === state.setCategory, () => { state.setCategory = c.id; render(); }));
     });
   } else if (s === 4) {
     (catalog.braceletCategories || []).forEach((c) => {
@@ -527,11 +528,11 @@ function renderTabs() {
     });
   } else if (s === 5) {
     catalog.dialCategories.forEach((c) => {
-      els.tabs.append(tabButton(c.label, c.id === state.dialCategory, () => { state.dialCategory = c.id; render(); }));
+      els.tabs.append(tabButton(t(c.label), c.id === state.dialCategory, () => { state.dialCategory = c.id; render(); }));
     });
   } else if (s === 6) {
     catalog.handCategories.forEach((c) => {
-      els.tabs.append(tabButton(c.label, c.id === state.handCategory, () => { state.handCategory = c.id; render(); }));
+      els.tabs.append(tabButton(t(c.label), c.id === state.handCategory, () => { state.handCategory = c.id; render(); }));
     });
   } else {
     els.tabs.hidden = true;
@@ -627,7 +628,7 @@ function renderOptions() {
         state.dialId = item.id;
         customOrder();
         render();
-      }, m.calibre + " · " + formatPrice(m.price)));
+      }, m.calibre + " · " + fmtMoney(m.price)));
     });
     return;
   }
@@ -692,7 +693,7 @@ function line(label, item, fallback) {
       media.append(sw);
     }
     strong.textContent = t(item.name);
-    small.textContent = t(label) + (item.image ? " · " + item.id : "");
+    small.textContent = t(label) + (item.image ? " · " + code(item.id) : "");
   } else {
     strong.textContent = t(label);
     small.textContent = fallback ? t(fallback) : t("Sin elegir");
@@ -758,14 +759,14 @@ function renderModels() {
     card.className = "model-card";
     const img = document.createElement("img");
     img.src = model.image;
-    img.alt = model.name;
+    img.alt = t(model.name);
     img.loading = "lazy";
     const strong = document.createElement("strong");
-    strong.textContent = model.name;
+    strong.textContent = t(model.name);
     const code = document.createElement("small");
     code.textContent = model.id;
     const p = document.createElement("p");
-    p.textContent = model.blurb;
+    p.textContent = t(model.blurb);
     const extra = document.createElement("small");
     extra.className = "option-extra";
     extra.textContent = "Seiko " + m.calibre + " · " + fmtMoney(m.price);
@@ -781,10 +782,10 @@ function openLightbox(index) {
   const m = movementForModel(model);
   els.lightbox.hidden = false;
   els.lightboxImage.src = model.image;
-  els.lightboxImage.alt = model.name;
-  els.lightboxTitle.textContent = model.name;
+  els.lightboxImage.alt = t(model.name);
+  els.lightboxTitle.textContent = t(model.name);
   els.lightboxCode.textContent = model.id;
-  els.lightboxBlurb.textContent = model.blurb;
+  els.lightboxBlurb.textContent = t(model.blurb);
   els.lightboxPrice.textContent = "Seiko " + m.calibre + " · " + fmtMoney(m.price);
   document.body.style.overflow = "hidden";
 }
@@ -858,7 +859,7 @@ function formValues() {
   };
 }
 
-const ref = (item) => (item ? t(item.name) + " (" + item.id + ")" : t("Sin elegir"));
+const ref = (item) => (item ? t(item.name) + " (" + code(item.id) + ")" : t("Sin elegir"));
 
 function orderSummaryText() {
   const v = formValues();
@@ -867,17 +868,17 @@ function orderSummaryText() {
   const lines = [t("Pedido") + " " + siteConfig.brandName + " · " + t("Relojería automática"), ""];
   if (isModelOrder()) {
     const model = selectedModel();
-    lines.push(t("Modelo") + ": " + model.name + " (" + model.id + ")");
-    lines.push(model.blurb);
+    lines.push(t("Modelo") + ": " + t(model.name) + " (" + model.id + ")");
+    lines.push(t(model.blurb));
   } else {
     if (state.mode === "set") {
       const b = selectedBracelet();
       lines.push(t("Caja y brazalete (conjunto)") + ": " + ref(selectedSet()));
-      if (b) lines.push(t("Brazalete") + ": " + t(b.name) + (b.image ? " (" + b.id + ")" : ""));
+      if (b) lines.push(t("Brazalete") + ": " + t(b.name) + (b.image ? " (" + code(b.id) + ")" : ""));
     } else {
       lines.push(t("Caja") + ": " + ref(selectedCase()));
       const b = selectedBracelet();
-      lines.push(t("Brazalete") + ": " + (b ? t(b.name) + (b.image ? " (" + b.id + ")" : "") : t("Sin elegir")));
+      lines.push(t("Brazalete") + ": " + (b ? t(b.name) + (b.image ? " (" + code(b.id) + ")" : "") : t("Sin elegir")));
     }
     const base = baseCase();
     const bz = selectedBezel();

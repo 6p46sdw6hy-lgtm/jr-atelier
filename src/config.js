@@ -35,6 +35,7 @@ export function movementForDial(dial) {
 export function movementForModel(model) {
   if (!model) return null;
   if (/nautilus/i.test(model.name + " " + (model.blurb || ""))) return movements.NH38;
+  if (model.id === "MOD-09") return { ...movements.NH35, price: 250 };
   return movements.NH35;
 }
 
