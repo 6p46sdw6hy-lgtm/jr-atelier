@@ -494,3 +494,7 @@ h2 { font-size: clamp(2.1rem, 4vw, 3.3rem); }
 .summary-step-layout { display: grid; grid-template-columns: minmax(220px, 380px) 1fr; gap: 24px; align-items: start; }
 .summary-viewer { width: 100%; border: 1px solid var(--line, #ddd); }
 @media (max-width: 760px) { .summary-step-layout { grid-template-columns: 1fr; } .summary-viewer { max-width: 360px; } }
+
+/* EKO-50 lienzo unificado */
+.watch-viewer .layer-case-kf { z-index: 1; inset: 0; width: 100%; height: 100%; }
+.watch-viewer .layer-crystal { z-index: 5; inset: 0; width: 100%; height: 100%; pointer-events: none; }

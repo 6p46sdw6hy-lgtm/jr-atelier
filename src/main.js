@@ -225,6 +225,13 @@ function braceletSvg(bracelet, cx, cy, rx, ry, rotDeg) {
     body += '<path d="M' + (cx - wTop * 0.86) + ',' + yTop + ' L' + (cx - wEnd * 0.78) + ',-0.02"' + s + '/><path d="M' + (cx + wTop * 0.86) + ',' + yTop + ' L' + (cx + wEnd * 0.78) + ',-0.02"' + s + '/>';
     body += '<path d="M' + (cx - wTop * 0.86) + ',' + yBot + ' L' + (cx - wEnd * 0.78) + ',1.02"' + s + '/><path d="M' + (cx + wTop * 0.86) + ',' + yBot + ' L' + (cx + wEnd * 0.78) + ',1.02"' + s + '/>';
   }
+  // extremos redondeados y end-links junto a las asas
+  const capFill = st.cat === "jubilee" ? "url(#" + uid + (st.finish.startsWith("two") ? "m" : "s") + ")" : "url(#" + uid + ")";
+  const capStroke = st.cat === "jubilee" ? (METAL[st.finish] || METAL.steel).line : st.cat === "caucho" ? "#050506" : st.c[2];
+  body += '<ellipse cx="' + cx + '" cy="-0.02" rx="' + wEnd + '" ry="0.018" fill="' + capFill + '" stroke="' + capStroke + '" stroke-width="0.002"/>';
+  body += '<ellipse cx="' + cx + '" cy="1.02" rx="' + wEnd + '" ry="0.018" fill="' + capFill + '" stroke="' + capStroke + '" stroke-width="0.002"/>';
+  body += '<path d="' + band(wTop * 1.04, wTop, yTop - 0.012, yTop + 0.004) + '" fill="' + capFill + '" stroke="' + capStroke + '" stroke-width="0.0025"/>';
+  body += '<path d="' + band(wTop * 1.04, wTop, yBot + 0.012, yBot - 0.004) + '" fill="' + capFill + '" stroke="' + capStroke + '" stroke-width="0.0025"/>';
   svg.innerHTML = "<defs>" + defs + '</defs><g transform="rotate(' + rotDeg + " " + cx + " " + cy + ')">' + body + "</g>";
   return svg;
 }
@@ -244,7 +251,180 @@ function dialShadeSvg(dcx, dcy, drx, dry) {
 
 let bezelGeom = {};
 
+
+/* ===== EKO-50: lienzo frontal unificado estilo Kickflip (1000x1000, centro 500,500) ===== */
+const KF_C = 0.5, KF_RD = 0.248, KF_RB = 0.330;
+const KF_METAL = {
+  steel: ["#7d828a", "#f2f3f5", "#b9bec5", "#ffffff", "#5d626a"],
+  black: ["#0c0c0e", "#3d3f45", "#1c1d21", "#55585f", "#050506"],
+  gold: ["#9c7418", "#f6dc86", "#d4aa3c", "#fff1b8", "#6f5210"],
+  rose: ["#9d5f49", "#f6cdbd", "#d8927a", "#ffe6dc", "#6e3f30"],
+  bronze: ["#6e4a2a", "#c8956a", "#9a6a42", "#e2b890", "#4a3019"],
+  titanium: ["#6b6e72", "#c9cccf", "#96999d", "#e3e5e7", "#4a4d50"],
+};
+function kfCaseStyle(item) {
+  const n = ((item && item.name) || "").toLowerCase();
+  let metal = "steel";
+  if (/pvd/.test(n)) metal = "black";
+  else if (/oro rosa/.test(n)) metal = "rose";
+  else if (/\boro\b/.test(n)) metal = "gold";
+  else if (/bronce/.test(n)) metal = "bronze";
+  else if (/titanio/.test(n)) metal = "titanium";
+  let shape = "round";
+  if (/coj/.test(n)) shape = "cushion";
+  else if (/cuadrad/.test(n)) shape = "square";
+  let chapter = null;
+  if (/chapter rojo|bisel rojo/.test(n)) chapter = "#a81d27";
+  else if (/naranja/.test(n)) chapter = "#d9651b";
+  else if (/amarillo|dorado/.test(n)) chapter = "#c9a032";
+  else if (/verde/.test(n)) chapter = "#1f6b3a";
+  else if (/azul/.test(n)) chapter = "#1d3f7a";
+  return { metal, shape, chapter };
+}
+function kfSvg(cls) {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 1 1");
+  svg.setAttribute("class", "viewer-layer " + cls);
+  svg.setAttribute("aria-hidden", "true");
+  return svg;
+}
+function kfCaseSvg(item, withStockBezel) {
+  const st = kfCaseStyle(item);
+  const m = KF_METAL[st.metal];
+  const uid = "k" + Math.random().toString(36).slice(2, 8);
+  const svg = kfSvg("layer-case layer-case-kf");
+  svg.setAttribute("data-case", item.id);
+  svg.setAttribute("data-metal", st.metal);
+  const C = KF_C;
+  const g = (id, horiz) => '<linearGradient id="' + id + '" x1="0" y1="0" x2="' + (horiz ? 1 : 0) + '" y2="' + (horiz ? 0 : 1) + '"><stop offset="0" stop-color="' + m[0] + '"/><stop offset="0.22" stop-color="' + m[1] + '"/><stop offset="0.5" stop-color="' + m[2] + '"/><stop offset="0.72" stop-color="' + m[3] + '"/><stop offset="1" stop-color="' + m[0] + '"/></linearGradient>';
+  let defs = g(uid + "h", true) + g(uid + "v", false)
+    + '<radialGradient id="' + uid + 'r" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="' + m[3] + '"/><stop offset="0.55" stop-color="' + m[2] + '"/><stop offset="1" stop-color="' + m[0] + '"/></radialGradient>';
+  let body = "";
+  const lugFill = "url(#" + uid + "v)";
+  if (st.shape === "round") {
+    // asas
+    const lug = (sx) => "M" + (C + sx * 0.215) + ",0.30 L" + (C + sx * 0.150) + ",0.125 Q" + (C + sx * 0.140) + ",0.105 " + (C + sx * 0.118) + ",0.105 L" + (C + sx * 0.100) + ",0.30 Z";
+    const lugB = (sx) => "M" + (C + sx * 0.215) + ",0.70 L" + (C + sx * 0.150) + ",0.875 Q" + (C + sx * 0.140) + ",0.895 " + (C + sx * 0.118) + ",0.895 L" + (C + sx * 0.100) + ",0.70 Z";
+    [-1, 1].forEach((sx) => { body += '<path d="' + lug(sx) + '" fill="' + lugFill + '" stroke="' + m[4] + '" stroke-width="0.003"/>'; body += '<path d="' + lugB(sx) + '" fill="' + lugFill + '" stroke="' + m[4] + '" stroke-width="0.003"/>'; });
+    // protectores de corona y corona a las 3h
+    body += '<path d="M0.80,0.445 L0.872,0.452 Q0.888,0.456 0.888,0.470 L0.888,0.482 L0.80,0.482 Z" fill="' + lugFill + '" stroke="' + m[4] + '" stroke-width="0.003"/>';
+    body += '<path d="M0.80,0.555 L0.872,0.548 Q0.888,0.544 0.888,0.530 L0.888,0.518 L0.80,0.518 Z" fill="' + lugFill + '" stroke="' + m[4] + '" stroke-width="0.003"/>';
+    body += '<rect x="0.845" y="0.474" width="0.050" height="0.052" rx="0.008" fill="url(#' + uid + 'h)" stroke="' + m[4] + '" stroke-width="0.003"/>';
+    for (let k = 0; k < 5; k++) body += '<path d="M' + (0.852 + k * 0.009) + ',0.476 L' + (0.852 + k * 0.009) + ',0.524" stroke="' + m[4] + '" stroke-width="0.0018"/>';
+    // cuerpo
+    body += '<circle cx="' + C + '" cy="' + C + '" r="0.362" fill="url(#' + uid + 'r)" stroke="' + m[4] + '" stroke-width="0.004"/>';
+    body += '<circle cx="' + C + '" cy="' + C + '" r="0.346" fill="none" stroke="' + m[1] + '" stroke-width="0.003" opacity="0.7"/>';
+  } else {
+    // cojin / cuadrada
+    const rr = st.shape === "cushion" ? 0.11 : 0.035;
+    const lug = (sx, top) => top
+      ? "M" + (C + sx * 0.25) + ",0.26 L" + (C + sx * 0.20) + ",0.115 L" + (C + sx * 0.13) + ",0.115 L" + (C + sx * 0.12) + ",0.26 Z"
+      : "M" + (C + sx * 0.25) + ",0.74 L" + (C + sx * 0.20) + ",0.885 L" + (C + sx * 0.13) + ",0.885 L" + (C + sx * 0.12) + ",0.74 Z";
+    [-1, 1].forEach((sx) => { body += '<path d="' + lug(sx, true) + '" fill="' + lugFill + '" stroke="' + m[4] + '" stroke-width="0.003"/>'; body += '<path d="' + lug(sx, false) + '" fill="' + lugFill + '" stroke="' + m[4] + '" stroke-width="0.003"/>'; });
+    body += '<rect x="0.845" y="0.474" width="0.046" height="0.052" rx="0.008" fill="url(#' + uid + 'h)" stroke="' + m[4] + '" stroke-width="0.003"/>';
+    body += '<rect x="0.138" y="0.138" width="0.724" height="0.724" rx="' + rr + '" fill="url(#' + uid + 'r)" stroke="' + m[4] + '" stroke-width="0.004"/>';
+    body += '<rect x="0.156" y="0.156" width="0.688" height="0.688" rx="' + rr * 0.85 + '" fill="none" stroke="' + m[1] + '" stroke-width="0.003" opacity="0.7"/>';
+  }
+  if (withStockBezel) {
+    // bisel de serie: aro metalico estriado/pulido
+    body += '<circle cx="' + C + '" cy="' + C + '" r="' + KF_RB + '" fill="url(#' + uid + 'r)" stroke="' + m[4] + '" stroke-width="0.003"/>';
+    for (let k = 0; k < 60; k++) {
+      const a = (k / 60) * Math.PI * 2;
+      body += '<path d="M' + (C + Math.cos(a) * (KF_RD + 0.012)) + ',' + (C + Math.sin(a) * (KF_RD + 0.012)) + ' L' + (C + Math.cos(a) * (KF_RB - 0.004)) + ',' + (C + Math.sin(a) * (KF_RB - 0.004)) + '" stroke="' + m[4] + '" stroke-width="0.0016" opacity="0.45"/>';
+    }
+    body += '<circle cx="' + C + '" cy="' + C + '" r="' + (KF_RD + 0.004) + '" fill="' + (st.chapter || m[2]) + '" stroke="' + m[4] + '" stroke-width="0.002"/>';
+  } else {
+    body += '<circle cx="' + C + '" cy="' + C + '" r="' + KF_RB + '" fill="' + m[2] + '"/>';
+  }
+  // chapter ring interior
+  body += '<circle cx="' + C + '" cy="' + C + '" r="' + (KF_RD + 0.001) + '" fill="' + (st.chapter || "#15161a") + '"/>';
+  svg.innerHTML = "<defs>" + defs + "</defs>" + body;
+  return svg;
+}
+function kfCrystalSvg() {
+  const svg = kfSvg("layer-crystal");
+  const uid = "c" + Math.random().toString(36).slice(2, 8);
+  svg.innerHTML = '<defs><linearGradient id="' + uid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.22"/><stop offset="0.42" stop-color="#fff" stop-opacity="0.06"/><stop offset="0.55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0.04"/></linearGradient>'
+    + '<clipPath id="' + uid + 'c"><circle cx="0.5" cy="0.5" r="' + KF_RD + '"/></clipPath></defs>'
+    + '<circle clip-path="url(#' + uid + 'c)" cx="0.5" cy="0.5" r="' + KF_RD + '" fill="url(#' + uid + ')"/>'
+    + '<path clip-path="url(#' + uid + 'c)" d="M0.25,0.30 Q0.40,0.22 0.56,0.27 Q0.40,0.30 0.27,0.40 Z" fill="#fff" opacity="0.10"/>';
+  return svg;
+}
+function kfSet(el) {
+  el.style.left = "0"; el.style.top = "0"; el.style.width = "100%"; el.style.height = "100%";
+  el.style.transform = ""; el.style.transformOrigin = "";
+}
+
 function paintWatch(viewer) {
+  viewer.innerHTML = "";
+  if (isModelOrder()) {
+    const model = selectedModel();
+    const img = document.createElement("img");
+    img.src = model.image;
+    img.alt = model.name;
+    img.className = "viewer-model";
+    viewer.append(img);
+    return model.name + " · " + model.id;
+  }
+  const base = baseCase();
+  const dial = selectedDial();
+  const hands = selectedHands();
+  const bezel = selectedBezel();
+  if (!base && !dial) {
+    viewer.innerHTML = '<p class="viewer-empty">' + t("Elige las piezas y aquí verás tu reloj montado.") + "</p>";
+  } else {
+    const addLayer = (item, cls, src) => {
+      const img = document.createElement("img");
+      img.src = src || layerSrc(item);
+      img.alt = "";
+      img.className = "viewer-layer " + cls;
+      img.onerror = () => { img.onerror = null; img.src = item.image; };
+      viewer.append(img);
+      return img;
+    };
+    // z0 brazalete/correa (paso 1 conjunto o paso 4)
+    const bracelet = selectedBracelet();
+    if (base && bracelet) {
+      const strap = braceletSvg(bracelet, KF_C, KF_C, 0.125, 0.30, 0);
+      viewer.append(strap);
+    }
+    // z1 caja frontal unificada
+    if (base) viewer.append(kfCaseSvg(base, !bezel));
+    // z2 esfera real, circulo exacto r=248
+    if (dial) {
+      const img = addLayer(dial, "layer-dial");
+      const dg = geometry[dial.id] || { cx: 0.5, cy: 0.5, rx: 0.43, ry: 0.43 };
+      const dcx = dg.cx, dcy = dg.cy;
+      const drx = dg.rx || dg.r || 0.43, dry = dg.ry || dg.r || 0.43;
+      affineLayer(img, KF_C, KF_C, dcx, dcy, KF_RD / drx, KF_RD / dry, 0, 0);
+      img.style.clipPath = "circle(" + (Math.max(drx, dry) * 100 + 0.3) + "% at " + dcx * 100 + "% " + dcy * 100 + "%)";
+      const shade = dialShadeSvg(dcx, dcy, drx, dry);
+      viewer.append(shade);
+      affineLayer(shade, KF_C, KF_C, dcx, dcy, KF_RD / drx, KF_RD / dry, 0, 0);
+    }
+    // z3 bisel real entre r=248 y r=330
+    if (bezel && base) {
+      const bg = bezelGeom[bezel.id] || { ro: 0.95 };
+      const bo = (bg.ro || 0.95) / 2;
+      const img = addLayer(bezel, "layer-bezel", "./media-layers/bezels/" + bezel.id + ".png");
+      affineLayer(img, KF_C, KF_C, 0.5, 0.5, KF_RB / bo, KF_RB / bo, 0, 0);
+    }
+    // z4 agujas 10:10
+    if (hands && (dial || base)) {
+      const svg = mountedHandsSvg(hands, KF_C, KF_C, dial ? KF_RD : KF_RD);
+      kfSet(svg);
+      viewer.append(svg);
+    }
+    // z5 brillo de cristal
+    if (dial || base) viewer.append(kfCrystalSvg());
+  }
+  const bracelet2 = selectedBracelet();
+  const parts = [base && base.id, bracelet2 && bracelet2.id, bezel && bezel.id, dial && dial.id, hands && hands.id].filter(Boolean);
+  return parts.length ? (getLang() === "en" ? "Assembly: " : "Montaje: ") + parts.join(" + ") : t("Vista previa del montaje");
+}
+
+function paintWatchLegacy(viewer) {
   viewer.innerHTML = "";
   if (isModelOrder()) {
     const model = selectedModel();
