@@ -419,3 +419,52 @@ h2 { font-size: clamp(2.1rem, 4vw, 3.3rem); }
   font-size: 0.88rem;
   color: var(--muted);
 }
+
+/* ---- Visor del reloj montado y nuevos pasos ---- */
+.config-layout { grid-template-columns: 320px minmax(0, 1fr) 300px; align-items: start; }
+.viewer-panel {
+  position: sticky; top: 92px;
+  background: #fff; border: 1px solid rgba(0,0,0,.08); border-radius: 18px;
+  padding: 16px; text-align: center;
+}
+.watch-viewer {
+  position: relative; width: 100%; aspect-ratio: 1 / 1; margin: 6px auto 8px;
+  background: #fff; border-radius: 14px; overflow: hidden;
+}
+.watch-viewer .viewer-layer { position: absolute; object-fit: contain; pointer-events: none; }
+.watch-viewer .layer-case { z-index: 1; }
+.watch-viewer .layer-dial { z-index: 2; }
+.watch-viewer .viewer-model { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.viewer-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; color: #777; font-size: .95rem; }
+.viewer-hint { font-size: .8rem; color: #777; margin: 0; }
+.viewer-hands {
+  display: flex; align-items: center; gap: 10px; justify-content: center;
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(0,0,0,.08); font-size: .82rem; text-align: left;
+}
+.viewer-hands img { width: 64px; height: 64px; object-fit: contain; background: #fff; }
+.viewer-hands small { display: block; color: #777; }
+.step-note { margin: 10px 0 0; font-size: .92rem; color: #555; }
+.option-extra { display: block; color: #9a7b2f; font-weight: 500; }
+.calibre { font-size: .88rem; color: #555; margin: 8px 0 2px; }
+.missing { color: #a33; font-size: .9rem; }
+.included-card { display: flex; gap: 14px; align-items: center; padding: 14px; border: 1px solid rgba(0,0,0,.1); border-radius: 14px; background: #fff; }
+.included-card img { width: 120px; height: 120px; object-fit: contain; }
+.included-card small { display: block; color: #777; }
+.bracelet-swatch { display: block; width: 70%; aspect-ratio: 1/2.2; margin: 10px auto; border-radius: 10px; }
+.bracelet-jubilee { background: repeating-linear-gradient(180deg,#c9ccd1 0 6px,#9ea3aa 6px 9px,#e3e5e8 9px 14px); }
+.bracelet-caucho { background: linear-gradient(90deg,#1d1f22,#3a3d42,#1d1f22); }
+.bracelet-cuero { background: linear-gradient(90deg,#5a3a22,#8a5a34,#5a3a22); }
+.option-text .bracelet-swatch { min-height: 120px; }
+.summary-line .bracelet-swatch { width: 48px; min-height: 56px; margin: 0; }
+.steps { flex-wrap: wrap; }
+@media (max-width: 1100px) and (min-width: 901px) {
+  .config-layout { grid-template-columns: 280px minmax(0, 1fr); }
+  .config-layout .summary-card { grid-column: 1 / -1; position: static; }
+}
+@media (max-width: 900px) {
+  .config-layout { display: flex; flex-direction: column; }
+  .viewer-panel { order: -1; position: sticky; top: 0; z-index: 5; width: 100%; padding: 8px 12px; border-radius: 12px; }
+  .viewer-panel .watch-viewer { width: min(56vw, 240px); }
+  .viewer-panel .eyebrow { display: none; }
+  .config-main { width: 100%; }
+}

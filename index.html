@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="JR Atelier. Relojería a medida con inspiración aeronáutica. Configura caja, esfera y agujas, o pide un modelo hecho. Precio a consultar."
+      content="JR Atelier. JR Atelier. Relojería automática a medida con inspiración aeronáutica. Configura caja y brazalete, bisel, esfera y agujas, o pide un modelo hecho. Movimientos mecánicos automáticos Seiko NH. Desde 200 €."
     />
-    <title>JR Atelier · Relojería a medida</title>
+    <title>JR Atelier · Relojería automática a medida</title>
     <link rel="icon" href="./media/logo-jr.png" type="image/png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,7 +25,7 @@
         <span class="brand-mark" aria-hidden="true"><img src="./media/logo-jr.png" alt="JR Atelier" class="brand-logo-img" /></span>
         <span class="brand-text">
           <strong>JR Atelier</strong>
-          <small>Relojería a medida</small>
+          <small>Relojería automática</small>
         </span>
       </a>
       <nav class="nav" aria-label="Principal">
@@ -35,24 +35,25 @@
         <a href="#proceso">Cómo funciona</a>
         <a href="#pedido">Pedido</a>
       </nav>
-      <a class="top-phone" id="header-phone" href="tel:+34601008790">+34 601 008 790</a>
+      <a class="top-phone" id="header-phone" href="tel:+34696730331">+34 696 730 331</a>
     </header>
 
     <main id="contenido">
       <section class="hero" id="inicio">
         <div class="hero-copy">
-          <p class="eyebrow">Atelier de relojería</p>
+          <p class="eyebrow">Atelier de relojería automática</p>
           <h1>Piezas a medida,<br />con pulso de cabina.</h1>
           <p class="lede">
-            Elige caja, esfera y agujas, o parte de un modelo ya montado.
-            Cada encargo se confirma por WhatsApp o correo. El precio se consulta
-            antes de empezar.
+            Relojería automática: cada pieza monta un movimiento mecánico automático Seiko NH.
+            Elige caja y brazalete, bisel, esfera y agujas, o parte de un modelo ya montado,
+            y mira tu reloj montado en tiempo real. El precio se calcula según la esfera:
+            NH35 · 200 €, NH36 · 250 €, NH38 Nautilus · 250 €.
           </p>
           <div class="hero-actions">
             <a class="btn btn-gold" href="#configurador">Configurar mi reloj</a>
             <a class="btn btn-ghost" href="#modelos">Ver modelos hechos</a>
           </div>
-          <p class="hero-price">Precio a consultar · Elaboración artesanal en 3 semanas</p>
+          <p class="hero-price">Desde 200 € · Movimientos automáticos Seiko NH · Elaboración artesanal en 3 semanas</p>
         </div>
         <div class="hero-mark"><img src="./media/logo-jr.png" alt="Logo JR Atelier" class="hero-logo-img" /></div>
       </section>
@@ -98,19 +99,30 @@
       <section class="section" id="configurador">
         <div class="section-head">
           <p class="eyebrow">Configurador</p>
-          <h2>Arma tu reloj en cuatro pasos</h2>
-          <p>Caja, esfera y agujas. El resumen queda listo para enviarlo.</p>
+          <h2>Arma tu reloj automático paso a paso</h2>
+          <p>Caja y brazalete, caja, bisel, brazalete, esfera y agujas. Ves el reloj montado, el calibre Seiko NH y el precio en tiempo real.</p>
         </div>
 
         <div class="config-layout">
+          <aside class="viewer-panel" id="viewer-panel" aria-live="polite">
+            <p class="eyebrow">Tu reloj montado</p>
+            <div class="watch-viewer" id="watch-viewer"></div>
+            <p class="viewer-hint" id="viewer-hint">Vista previa del montaje</p>
+            <div class="viewer-hands" id="viewer-hands" hidden></div>
+          </aside>
+
           <div class="config-main">
             <ol class="steps" id="steps">
-              <li><button type="button" data-step="1" class="is-active">1 · Caja</button></li>
-              <li><button type="button" data-step="2">2 · Esfera</button></li>
-              <li><button type="button" data-step="3">3 · Agujas</button></li>
-              <li><button type="button" data-step="4">4 · Resumen</button></li>
+              <li><button type="button" data-step="1" class="is-active">1 · Caja y brazalete</button></li>
+              <li><button type="button" data-step="2">2 · Caja</button></li>
+              <li><button type="button" data-step="3">3 · Bisel</button></li>
+              <li><button type="button" data-step="4">4 · Brazalete</button></li>
+              <li><button type="button" data-step="5">5 · Esfera</button></li>
+              <li><button type="button" data-step="6">6 · Agujas</button></li>
+              <li><button type="button" data-step="7">7 · Resumen</button></li>
             </ol>
 
+            <p class="step-note" id="step-note" hidden></p>
             <div class="panel" id="step-panel">
               <div class="tabs" id="category-tabs" role="tablist"></div>
               <div class="option-grid" id="option-grid"></div>
@@ -127,7 +139,8 @@
             <p class="eyebrow">Tu selección</p>
             <h3>Resumen</h3>
             <div id="summary-lines"></div>
-            <p class="price" id="summary-price">Precio a consultar</p>
+            <p class="calibre" id="summary-calibre"></p>
+            <p class="price" id="summary-price">Desde 200 €</p>
             <p class="lead-time">Elaboración artesanal en 3 semanas</p>
             <div class="summary-actions">
               <button type="button" class="btn btn-gold" id="summary-order">Pedir esta configuración</button>
@@ -155,12 +168,12 @@
           <li>
             <span>01</span>
             <h3>Elige</h3>
-            <p>Configura caja, esfera y agujas, o señala un modelo hecho con su código.</p>
+            <p>Configura caja y brazalete, bisel, esfera y agujas, o señala un modelo hecho con su código.</p>
           </li>
           <li>
             <span>02</span>
             <h3>Consulta</h3>
-            <p>Envía el resumen por WhatsApp o correo. Te confirmamos disponibilidad y precio.</p>
+            <p>Envía el resumen con calibre y precio por WhatsApp o correo. Te confirmamos disponibilidad.</p>
           </li>
           <li>
             <span>03</span>
@@ -207,9 +220,9 @@
           <aside class="contact-card">
             <p class="eyebrow">Contacto directo</p>
             <h3>JR Atelier</h3>
-            <p>Precio a consultar en cada encargo · Elaboración en 3 semanas.</p>
-            <a id="contact-whatsapp" href="https://wa.me/34601008790">WhatsApp · +34 601 008 790</a>
-            <a id="contact-phone" href="tel:+34601008790">+34 601 008 790</a>
+            <p>Relojería automática Seiko NH · Desde 200 € · Elaboración en 3 semanas.</p>
+            <a id="contact-whatsapp" href="https://wa.me/34696730331">WhatsApp · +34 696 730 331</a>
+            <a id="contact-phone" href="tel:+34696730331">+34 696 730 331</a>
             <a id="contact-email" href="mailto:jesusgonalereal@gmail.com">jesusgonalereal@gmail.com</a>
             <div class="order-preview" id="order-preview"></div>
           </aside>
@@ -218,9 +231,9 @@
     </main>
 
     <footer class="footer">
-      <p>JR Atelier · Relojería a medida · Inspiración aeronáutica</p>
+      <p>JR Atelier · Relojería automática a medida · Inspiración aeronáutica</p>
       <p>
-        <a id="footer-phone" href="tel:+34601008790">+34 601 008 790</a>
+        <a id="footer-phone" href="tel:+34696730331">+34 696 730 331</a>
         ·
         <a id="footer-email" href="mailto:jesusgonalereal@gmail.com">jesusgonalereal@gmail.com</a>
       </p>
@@ -242,7 +255,7 @@
             <p class="eyebrow" id="lightbox-code"></p>
             <h3 id="lightbox-title"></h3>
             <p id="lightbox-blurb"></p>
-            <p class="price">Precio a consultar</p>
+            <p class="price" id="lightbox-price">Desde 200 €</p>
             <button type="button" class="btn btn-gold" id="lightbox-order">Pedir este modelo</button>
           </figcaption>
         </figure>
