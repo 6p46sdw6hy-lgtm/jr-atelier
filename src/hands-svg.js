@@ -48,24 +48,24 @@ export function mountedHandsSvg(item, cx, cy, R) {
   const g = (rot, inner) => '<g transform="rotate(' + rot + ')">' + inner + "</g>";
   let hour = "", minute = "";
   if (style === "mercedes") {
-    hour = '<path d="M-0.028,0.05 L-0.034,-0.30 L-0.02,-0.40 L0,-0.46 L0.02,-0.40 L0.034,-0.30 L0.028,0.05 Z" fill="url(#' + id + ')" stroke="' + lo + '" stroke-width="0.004"/>'
-      + '<path d="M0,-0.10 L0,-0.25" stroke="' + lo + '" stroke-width="0.004"/>'
+    hour = '<path d="M-0.028,0.05 L-0.034,-0.30 L-0.02,-0.40 L0,-0.46 L0.02,-0.40 L0.034,-0.30 L0.028,0.05 Z" fill="url(#' + id + ')" stroke="#15161a" stroke-width="0.006"/>'
+      + '<path d="M0,-0.10 L0,-0.25" stroke="#15161a" stroke-width="0.006"/>'
       + '<circle cx="0" cy="-0.30" r="0.052" fill="' + mid + '" stroke="' + lo + '" stroke-width="0.005"/>'
       + '<circle cx="0" cy="-0.30" r="0.041" fill="' + lume + '"/>'
       + '<path d="M0,-0.30 L0,-0.343 M0,-0.30 L-0.037,-0.278 M0,-0.30 L0.037,-0.278" stroke="' + mid + '" stroke-width="0.009" stroke-linecap="round"/>';
-    minute = '<path d="M-0.024,0.06 L-0.028,-0.46 L-0.014,-0.56 L0,-0.64 L0.014,-0.56 L0.028,-0.46 L0.024,0.06 Z" fill="url(#' + id + ')" stroke="' + lo + '" stroke-width="0.004"/>'
+    minute = '<path d="M-0.024,0.06 L-0.028,-0.46 L-0.014,-0.56 L0,-0.64 L0.014,-0.56 L0.028,-0.46 L0.024,0.06 Z" fill="url(#' + id + ')" stroke="#15161a" stroke-width="0.006"/>'
       + '<path d="M0,-0.08 L0,-0.53" stroke="' + lume2 + '" stroke-width="0.018" stroke-linecap="round"/>';
   } else if (style === "rmi") {
-    hour = '<path d="M-0.04,0.05 L-0.046,-0.30 L-0.03,-0.42 L0.03,-0.42 L0.046,-0.30 L0.04,0.05 Z" fill="url(#' + id + ')" stroke="' + lo + '" stroke-width="0.004"/>'
+    hour = '<path d="M-0.04,0.05 L-0.046,-0.30 L-0.03,-0.42 L0.03,-0.42 L0.046,-0.30 L0.04,0.05 Z" fill="url(#' + id + ')" stroke="#15161a" stroke-width="0.006"/>'
       + '<path d="M-0.018,-0.06 L-0.02,-0.36 L0.02,-0.36 L0.018,-0.06 Z" fill="' + lume + '"/>'
       + '<path d="M-0.03,-0.2 L0.03,-0.2" stroke="' + mid + '" stroke-width="0.008"/>';
-    minute = '<path d="M-0.034,0.06 L-0.038,-0.46 L-0.022,-0.62 L0.022,-0.62 L0.038,-0.46 L0.034,0.06 Z" fill="url(#' + id + ')" stroke="' + lo + '" stroke-width="0.004"/>'
+    minute = '<path d="M-0.034,0.06 L-0.038,-0.46 L-0.022,-0.62 L0.022,-0.62 L0.038,-0.46 L0.034,0.06 Z" fill="url(#' + id + ')" stroke="#15161a" stroke-width="0.006"/>'
       + '<path d="M-0.014,-0.06 L-0.016,-0.56 L0.016,-0.56 L0.014,-0.06 Z" fill="' + lume2 + '"/>'
       + '<path d="M-0.026,-0.22 L0.026,-0.22 M-0.026,-0.38 L0.026,-0.38" stroke="' + mid + '" stroke-width="0.008"/>';
   } else {
-    hour = '<path d="M-0.022,0.05 L-0.03,-0.28 L0,-0.47 L0.03,-0.28 L0.022,0.05 Z" fill="url(#' + id + ')" stroke="' + lo + '" stroke-width="0.004"/>'
+    hour = '<path d="M-0.022,0.05 L-0.03,-0.28 L0,-0.47 L0.03,-0.28 L0.022,0.05 Z" fill="url(#' + id + ')" stroke="#15161a" stroke-width="0.006"/>'
       + '<path d="M0,-0.08 L0,-0.40" stroke="' + lume + '" stroke-width="0.014" stroke-linecap="round"/>';
-    minute = '<path d="M-0.018,0.06 L-0.024,-0.44 L0,-0.66 L0.024,-0.44 L0.018,0.06 Z" fill="url(#' + id + ')" stroke="' + lo + '" stroke-width="0.004"/>'
+    minute = '<path d="M-0.018,0.06 L-0.024,-0.44 L0,-0.66 L0.024,-0.44 L0.018,0.06 Z" fill="url(#' + id + ')" stroke="#15161a" stroke-width="0.006"/>'
       + '<path d="M0,-0.08 L0,-0.58" stroke="' + lume2 + '" stroke-width="0.012" stroke-linecap="round"/>';
   }
   const second = '<path d="M0,0.17 L0,-0.70" stroke="' + (accent && /rojo|naranja/.test(accent) ? ACCENT[accent] : mid) + '" stroke-width="0.007" stroke-linecap="round"/>'

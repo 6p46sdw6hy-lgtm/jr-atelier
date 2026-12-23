@@ -128,10 +128,62 @@ function affineLayer(el, cx, cy, dcx, dcy, sx, sy, rotDeg) {
   el.style.transform = "translate(" + (cx - dcx) * 100 + "%, " + (cy - dcy) * 100 + "%) rotate(" + rotDeg + "deg) scale(" + sx + ", " + sy + ")";
 }
 
-function renderViewer() {
-  const viewer = els.viewer;
+function braceletSvg(kind, cx, cy, rx, ry, rotDeg) {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 1 1");
+  svg.setAttribute("class", "viewer-layer layer-strap");
+  svg.setAttribute("aria-hidden", "true");
+  const id = "b" + Math.random().toString(36).slice(2, 8);
+  const wTop = rx * 1.02, wEnd = rx * 0.86;
+  const yTop = cy - ry * 0.55, yBot = cy + ry * 0.55;
+  const band = (w1, w2, y1, y2) => "M" + (cx - w1) + "," + y1 + " L" + (cx + w1) + "," + y1 + " L" + (cx + w2) + "," + y2 + " L" + (cx - w2) + "," + y2 + " Z";
+  let defs = "", body = "";
+  if (kind === "jubilee") {
+    defs = '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d9299"/><stop offset="0.18" stop-color="#e6e8eb"/><stop offset="0.36" stop-color="#b4b9c0"/><stop offset="0.5" stop-color="#f4f5f7"/><stop offset="0.64" stop-color="#b4b9c0"/><stop offset="0.82" stop-color="#e6e8eb"/><stop offset="1" stop-color="#8d9299"/></linearGradient>';
+    body += '<path d="' + band(wTop, wEnd, yTop, -0.02) + '" fill="url(#' + id + ')"/>';
+    body += '<path d="' + band(wTop, wEnd, yBot, 1.02) + '" fill="url(#' + id + ')"/>';
+    for (let y = yTop - 0.035; y > -0.02; y -= 0.035) body += '<path d="M' + (cx - wTop) + ',' + y + ' L' + (cx + wTop) + ',' + y + '" stroke="#6f747b" stroke-width="0.004"/>';
+    for (let y = yBot + 0.035; y < 1.02; y += 0.035) body += '<path d="M' + (cx - wTop) + ',' + y + ' L' + (cx + wTop) + ',' + y + '" stroke="#6f747b" stroke-width="0.004"/>';
+    body += '<path d="M' + (cx - wTop * 0.55) + ',' + yTop + ' L' + (cx - wEnd * 0.55) + ',-0.02 M' + (cx + wTop * 0.55) + ',' + yTop + ' L' + (cx + wEnd * 0.55) + ',-0.02" stroke="#7c8188" stroke-width="0.003"/>';
+    body += '<path d="M' + (cx - wTop * 0.55) + ',' + yBot + ' L' + (cx - wEnd * 0.55) + ',1.02 M' + (cx + wTop * 0.55) + ',' + yBot + ' L' + (cx + wEnd * 0.55) + ',1.02" stroke="#7c8188" stroke-width="0.003"/>';
+  } else if (kind === "caucho") {
+    defs = '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b0c0e"/><stop offset="0.25" stop-color="#2c2f34"/><stop offset="0.5" stop-color="#1a1c20"/><stop offset="0.75" stop-color="#2c2f34"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient>';
+    body += '<path d="' + band(wTop, wEnd, yTop, -0.02) + '" fill="url(#' + id + ')"/>';
+    body += '<path d="' + band(wTop, wEnd, yBot, 1.02) + '" fill="url(#' + id + ')"/>';
+    for (let k = -4; k <= 4; k++) {
+      const x1 = cx + k * wTop * 0.2, x2 = cx + k * wEnd * 0.2;
+      body += '<path d="M' + x1 + ',' + yTop + ' L' + x2 + ',-0.02 M' + x1 + ',' + yBot + ' L' + x2 + ',1.02" stroke="#3a3e45" stroke-width="0.006" opacity="0.8"/>';
+    }
+  } else {
+    defs = '<linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b2416"/><stop offset="0.3" stop-color="#6b452b"/><stop offset="0.55" stop-color="#5a3822"/><stop offset="1" stop-color="#352013"/></linearGradient>';
+    body += '<path d="' + band(wTop, wEnd * 0.92, yTop, -0.02) + '" fill="url(#' + id + ')"/>';
+    body += '<path d="' + band(wTop, wEnd * 0.92, yBot, 1.02) + '" fill="url(#' + id + ')"/>';
+    const st = ' stroke="#d8c3a0" stroke-width="0.004" stroke-dasharray="0.012 0.009" fill="none"';
+    body += '<path d="M' + (cx - wTop * 0.86) + ',' + yTop + ' L' + (cx - wEnd * 0.78) + ',-0.02"' + st + '/><path d="M' + (cx + wTop * 0.86) + ',' + yTop + ' L' + (cx + wEnd * 0.78) + ',-0.02"' + st + '/>';
+    body += '<path d="M' + (cx - wTop * 0.86) + ',' + yBot + ' L' + (cx - wEnd * 0.78) + ',1.02"' + st + '/><path d="M' + (cx + wTop * 0.86) + ',' + yBot + ' L' + (cx + wEnd * 0.78) + ',1.02"' + st + '/>';
+  }
+  svg.innerHTML = "<defs>" + defs + '</defs><g transform="rotate(' + rotDeg + " " + cx + " " + cy + ')">' + body + "</g>";
+  return svg;
+}
+
+function dialShadeSvg(dcx, dcy, drx, dry) {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 1 1");
+  svg.setAttribute("class", "viewer-layer layer-shade");
+  svg.setAttribute("aria-hidden", "true");
+  const id = "s" + Math.random().toString(36).slice(2, 8);
+  svg.innerHTML = '<defs><radialGradient id="' + id + '" cx="50%" cy="50%" r="50%"><stop offset="0.78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.38"/></radialGradient>'
+    + '<clipPath id="' + id + 'c"><ellipse cx="' + dcx + '" cy="' + dcy + '" rx="' + drx + '" ry="' + dry + '"/></clipPath></defs>'
+    + '<ellipse clip-path="url(#' + id + 'c)" cx="' + dcx + '" cy="' + dcy + '" rx="' + drx + '" ry="' + dry + '" fill="url(#' + id + ')"/>';
+  return svg;
+}
+
+let bezelGeom = {};
+
+function paintWatch(viewer) {
   viewer.innerHTML = "";
-  els.viewerHands.hidden = true;
   if (isModelOrder()) {
     const model = selectedModel();
     const img = document.createElement("img");
@@ -139,61 +191,90 @@ function renderViewer() {
     img.alt = model.name;
     img.className = "viewer-model";
     viewer.append(img);
-    els.viewerHint.textContent = model.name + " · " + model.id;
-    return;
+    return model.name + " \u00b7 " + model.id;
   }
   const base = baseCase();
   const dial = selectedDial();
   const hands = selectedHands();
   const bezel = selectedBezel();
   if (!base && !dial) {
-    viewer.innerHTML = '<p class="viewer-empty">' + t("Elige las piezas y aquí verás tu reloj montado.") + "</p>";
+    viewer.innerHTML = '<p class="viewer-empty">' + t("Elige las piezas y aqu\u00ed ver\u00e1s tu reloj montado.") + "</p>";
   } else {
-    const addLayer = (item, cls) => {
+    const addLayer = (item, cls, src) => {
       const img = document.createElement("img");
-      img.src = layerSrc(item);
+      img.src = src || layerSrc(item);
       img.alt = "";
       img.className = "viewer-layer " + cls;
       img.onerror = () => { img.onerror = null; img.src = item.image; };
       viewer.append(img);
       return img;
     };
-    if (base) {
-      const img = addLayer(base, "layer-case");
-      img.style.inset = "0";
-      img.style.width = "100%";
-      img.style.height = "100%";
-    }
-    // Hueco interior de la esfera en la caja (elipse calibrada: cx, cy, rx, ry, rot)
     const g = base ? geometry[base.id] : null;
     const cx = g ? g.cx : 0.5;
     const cy = g ? g.cy : 0.5;
     const rx = g ? (g.rx ?? g.r ?? 0.3) : 0.4;
     const ry = g ? (g.ry ?? g.r ?? 0.3) : 0.4;
     const rot = g ? (g.rot ?? 0) : 0;
-    // En huecos casi circulares el ángulo de la elipse es arbitrario: no girar la esfera
-    const rotEff = g && Math.min(rx, ry) / Math.max(rx, ry) >= 0.9 ? 0 : rot;
-    let dcx = 0.5, dcy = 0.5, sx = 1, sy = 1;
+    const ratio = Math.min(rx, ry) / Math.max(rx, ry);
+    const rotEff = g && ratio >= 0.9 ? 0 : rot;
+    const tiltRot = g && ratio >= 0.8 ? 0 : rot;
+    // z0 correa/brazalete (solo caja sola + brazalete del paso 4)
+    const bracelet = selectedBracelet();
+    if (base && g && state.mode === "separate" && bracelet) {
+      viewer.append(braceletSvg(bracelet.id, cx, cy, rx, ry, tiltRot));
+    }
+    // z1 caja
+    if (base) {
+      const img = addLayer(base, "layer-case");
+      img.style.inset = "0";
+      img.style.width = "100%";
+      img.style.height = "100%";
+    }
+    let dcx = 0.5, dcy = 0.5, sx = 1, sy = 1, drx = 0.43, dry = 0.43;
+    // z2 esfera
     if (dial) {
       const img = addLayer(dial, "layer-dial");
       const dg = geometry[dial.id] || { cx: 0.5, cy: 0.5, rx: 0.43, ry: 0.43 };
       dcx = dg.cx; dcy = dg.cy;
-      const drx = dg.rx || dg.r || 0.43;
-      const dry = dg.ry || dg.r || 0.43;
-      // La esfera se ajusta al hueco interior calibrado (sin comerse el aro interior)
+      drx = dg.rx || dg.r || 0.43;
+      dry = dg.ry || dg.r || 0.43;
       sx = g ? rx / drx : 0.4 / drx;
       sy = g ? ry / dry : 0.4 / dry;
       if (g) affineLayer(img, cx, cy, dcx, dcy, sx, sy, rotEff);
       else affineLayer(img, 0.5, 0.5, dcx, dcy, sx, sy, 0);
       if (!g) img.style.clipPath = "circle(44% at 50% 50%)";
+      const shade = dialShadeSvg(dcx, dcy, drx, dry);
+      viewer.append(shade);
+      if (g) affineLayer(shade, cx, cy, dcx, dcy, sx, sy, rotEff);
+      else affineLayer(shade, 0.5, 0.5, dcx, dcy, sx, sy, 0);
     }
+    // z3 bisel elegido, alineado sobre el bisel de la caja
+    if (bezel && base && g) {
+      const bg = bezelGeom[bezel.id] || { ro: 0.95 };
+      const bo = (bg.ro || 0.95) / 2;
+      const outer = g.bezelOuter ?? 1.4;
+      const img = addLayer(bezel, "layer-bezel", "./media-layers/bezels/" + bezel.id + ".png");
+      affineLayer(img, cx, cy, 0.5, 0.5, (rx * outer) / bo, (ry * outer) / bo, rotEff);
+    }
+    // z4 agujas montadas
     if (hands && (dial || base)) {
-      const svg = mountedHandsSvg(hands, dcx, dcy, dial ? (geometry[dial.id]?.rx || 0.43) : 0.43);
+      const svg = mountedHandsSvg(hands, dcx, dcy, dial ? drx : 0.43);
       viewer.append(svg);
       if (dial) affineLayer(svg, g ? cx : 0.5, g ? cy : 0.5, dcx, dcy, sx, sy, g ? rotEff : 0);
       else affineLayer(svg, cx, cy, 0.5, 0.5, rx / 0.43, ry / 0.43, rotEff);
     }
   }
+  const bracelet = selectedBracelet();
+  const parts = [base && base.id, state.mode === "separate" && bracelet && bracelet.id, bezel && bezel.id, dial && dial.id, hands && hands.id].filter(Boolean);
+  return parts.length ? (getLang() === "en" ? "Assembly: " : "Montaje: ") + parts.join(" + ") : t("Vista previa del montaje");
+}
+
+function renderViewer() {
+  els.viewerHands.hidden = true;
+  els.viewerHint.textContent = paintWatch(els.viewer);
+  if (isModelOrder()) return;
+  const hands = selectedHands();
+  const bezel = selectedBezel();
   if (hands || bezel) {
     els.viewerHands.hidden = false;
     els.viewerHands.innerHTML = "";
@@ -204,7 +285,7 @@ function renderViewer() {
       const txt = document.createElement("div");
       txt.innerHTML = "<strong></strong><small></small>";
       txt.querySelector("strong").textContent = t("Bisel elegido");
-      txt.querySelector("small").textContent = bezel.name + " · " + bezel.id;
+      txt.querySelector("small").textContent = bezel.name + " \u00b7 " + bezel.id;
       els.viewerHands.append(img, txt);
     }
     if (hands) {
@@ -214,12 +295,10 @@ function renderViewer() {
       const txt = document.createElement("div");
       txt.innerHTML = "<strong></strong><small></small>";
       txt.querySelector("strong").textContent = t("Agujas elegidas");
-      txt.querySelector("small").textContent = hands.name + " · " + hands.id;
+      txt.querySelector("small").textContent = hands.name + " \u00b7 " + hands.id;
       els.viewerHands.append(img, txt);
     }
   }
-  const parts = [base && base.id, bezel && bezel.id, dial && dial.id, hands && hands.id].filter(Boolean);
-  els.viewerHint.textContent = parts.length ? (getLang() === "en" ? "Assembly: " : "Montaje: ") + parts.join(" + ") : t("Vista previa del montaje");
 }
 
 /* ---------- Pasos ---------- */
@@ -433,7 +512,15 @@ function renderOptions() {
   els.summaryStep.innerHTML = "";
   const title = document.createElement("h3");
   title.textContent = t("Revisa tu configuración");
-  els.summaryStep.append(title, buildSummaryFragment());
+  const sv = document.createElement("div");
+  sv.className = "watch-viewer summary-viewer";
+  paintWatch(sv);
+  const layout = document.createElement("div");
+  layout.className = "summary-step-layout";
+  const details = document.createElement("div");
+  details.append(buildSummaryFragment());
+  layout.append(sv, details);
+  els.summaryStep.append(title, layout);
   const cal = document.createElement("p");
   cal.className = "calibre";
   cal.textContent = calibreText();
@@ -763,6 +850,15 @@ function bind() {
   els.mobileToggle.addEventListener("click", () => els.summaryCard.classList.toggle("is-open"));
 }
 
+async function loadBezelGeometry() {
+  try {
+    const res = await fetch("./media-layers/bezels/bezel_geom.json");
+    if (res.ok) bezelGeom = await res.json();
+  } catch { bezelGeom = {}; }
+  renderViewer();
+  if (state.step === LAST) renderOptions();
+}
+
 async function loadGeometry() {
   try {
     const res = await fetch("./media-layers/geometry.json");
@@ -790,3 +886,4 @@ bind();
 render();
 translateDom();
 loadGeometry();
+loadBezelGeometry();
