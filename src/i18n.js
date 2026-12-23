@@ -11,6 +11,9 @@ export function setLang(next) {
 }
 
 const EN = {
+  "Elige una pieza para ver tu reloj montado": "Choose a part to see your assembled watch",
+  "Ocultar": "Hide",
+  "Ver reloj": "Show watch",
   "Saltar al contenido": "Skip to content",
   "Relojería automática": "Automatic watchmaking",
   "Filosofía": "Philosophy",

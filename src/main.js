@@ -42,7 +42,9 @@ const els = {
   lightboxCode: $("#lightbox-code"), lightboxBlurb: $("#lightbox-blurb"), lightboxPrice: $("#lightbox-price"),
   toast: $("#toast"), mobileToggle: $("#mobile-summary-toggle"), mobileLabel: $("#mobile-summary-label"),
   viewer: $("#watch-viewer"), viewerHint: $("#viewer-hint"), viewerHands: $("#viewer-hands"),
+  viewerPanel: $("#viewer-panel"), viewerToggle: $("#viewer-toggle"),
 };
+let mobileViewerCollapsed = false;
 
 let geometry = {};
 
@@ -385,7 +387,20 @@ function paintWatch(viewer) {
   return parts.length ? (getLang() === "en" ? "Assembly: " : "Montaje: ") + parts.join(" + ") : t("Vista previa del montaje");
 }
 
+function updateMobileViewerState() {
+  const panel = els.viewerPanel;
+  if (!panel) return;
+  const hasPiece = isModelOrder() || Boolean(baseCase() || selectedDial() || selectedBezel() || selectedHands() || (state.mode === "separate" && selectedBracelet()));
+  panel.classList.toggle("is-empty", !hasPiece);
+  panel.classList.toggle("is-collapsed", hasPiece && mobileViewerCollapsed);
+  if (els.viewerToggle) {
+    els.viewerToggle.textContent = mobileViewerCollapsed ? t("Ver reloj") : t("Ocultar");
+    els.viewerToggle.setAttribute("aria-expanded", mobileViewerCollapsed ? "false" : "true");
+  }
+}
+
 function renderViewer() {
+  updateMobileViewerState();
   els.viewerHands.hidden = true;
   els.viewerHint.textContent = paintWatch(els.viewer);
   if (isModelOrder()) return;
@@ -838,6 +853,7 @@ function resetConfig() {
     dialCategory: catalog.dialCategories[0].id,
     handCategory: catalog.handCategories[0].id,
   });
+  mobileViewerCollapsed = false;
   setStatus("");
   render();
   showToast(t("Configuración reiniciada"));
@@ -978,6 +994,7 @@ function bind() {
   });
   els.summaryOrder.addEventListener("click", () => (isModelOrder() ? $("#pedido").scrollIntoView({ behavior: "smooth" }) : requestCustom()));
   els.summaryReset.addEventListener("click", resetConfig);
+  if (els.viewerToggle) els.viewerToggle.addEventListener("click", () => { mobileViewerCollapsed = !mobileViewerCollapsed; updateMobileViewerState(); });
   $("#send-whatsapp").addEventListener("click", sendWhatsApp);
   $("#send-email").addEventListener("click", sendEmail);
   $("#copy-summary").addEventListener("click", copySummary);
