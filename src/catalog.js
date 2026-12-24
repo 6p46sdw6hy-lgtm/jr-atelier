@@ -1111,406 +1111,406 @@ export const catalog = {
     },
     {
       "id": "AGUJAS-VAR-01",
-      "name": "Juego varios 01",
+      "name": "Bastón oro",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-01.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-02",
-      "name": "Juego varios 02",
+      "name": "Bastón plata y rojo",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-02.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-03",
-      "name": "Juego varios 03",
+      "name": "Bastón plata",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-03.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-04",
-      "name": "Juego varios 04",
+      "name": "Espada plata",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-04.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-05",
-      "name": "Juego varios 05",
+      "name": "Delfín oro",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-05.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-06",
-      "name": "Juego varios 06",
+      "name": "Bastón plata con lume",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-06.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-07",
-      "name": "Juego varios 07",
+      "name": "Bastón negro",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-07.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-08",
-      "name": "Juego varios 08",
+      "name": "Esqueleto plata",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-08.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-09",
-      "name": "Juego varios 09",
+      "name": "Bastón oro y naranja",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-09.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-10",
-      "name": "Juego varios 10",
+      "name": "Bastón plata",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-10.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-11",
-      "name": "Juego varios 11",
+      "name": "Bastón negro y rojo",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-11.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-12",
-      "name": "Juego varios 12",
+      "name": "Bastón oro y rojo",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-12.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-13",
-      "name": "Juego varios 13",
+      "name": "Espada plata",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-13.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-14",
-      "name": "Juego varios 14",
+      "name": "Delfín oro",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-14.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-15",
-      "name": "Juego varios 15",
+      "name": "Lápiz oro",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-15.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-16",
-      "name": "Juego varios 16",
+      "name": "Bastón rojo y plata",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-16.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-17",
-      "name": "Juego varios 17",
+      "name": "Bastón plata",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-17.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-18",
-      "name": "Juego varios 18",
+      "name": "Bastón plata y rojo",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-18.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-19",
-      "name": "Juego varios 19",
+      "name": "Bastón plata y naranja",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-19.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-20",
-      "name": "Juego varios 20",
+      "name": "Bastón naranja",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-20.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-21",
-      "name": "Juego varios 21",
+      "name": "Bastón oro y negro",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-21.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-22",
-      "name": "Juego varios 22",
+      "name": "Bastón plata y naranja",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-22.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-23",
-      "name": "Juego varios 23",
+      "name": "Bastón plata y azul",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-23.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-24",
-      "name": "Juego varios 24",
+      "name": "Bastón plata y naranja",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-24.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-25",
-      "name": "Juego varios 25",
+      "name": "Bastón plata y rojo",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-25.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-26",
-      "name": "Juego varios 26",
+      "name": "Bastón negro y amarillo",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-26.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-27",
-      "name": "Juego varios 27",
+      "name": "Bastón plata y naranja",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-27.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-28",
-      "name": "Juego varios 28",
+      "name": "Bastón plata y amarillo",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-28.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-29",
-      "name": "Juego varios 29",
+      "name": "Bastón plata",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-29.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-30",
-      "name": "Juego varios 30",
+      "name": "Bastón negro y rojo",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-30.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-31",
-      "name": "Juego varios 31",
+      "name": "Espada plata",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-31.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-32",
-      "name": "Juego varios 32",
+      "name": "Esqueleto oro",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-32.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-33",
-      "name": "Juego varios 33",
+      "name": "Bastón plata",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-33.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-34",
-      "name": "Juego varios 34",
+      "name": "Bastón oro y amarillo",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-34.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-35",
-      "name": "Juego varios 35",
+      "name": "Bastón plata",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-35.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-36",
-      "name": "Juego varios 36",
+      "name": "Bastón plata y rojo",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-36.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-37",
-      "name": "Juego varios 37",
+      "name": "Bastón negro",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-37.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-38",
-      "name": "Juego varios 38",
+      "name": "Bastón negro",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-38.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-39",
-      "name": "Juego varios 39",
+      "name": "Bastón oro",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-39.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-40",
-      "name": "Juego varios 40",
+      "name": "Bastón oro y rojo",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-40.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-41",
-      "name": "Juego varios 41",
+      "name": "Bastón plata",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-41.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-42",
-      "name": "Juego varios 42",
+      "name": "Bastón plata y naranja",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-42.webp",
       "source": "hands/Hands. Various.jpg"
     },
     {
       "id": "AGUJAS-VAR-43",
-      "name": "Agujas hoja oro",
+      "name": "Tortuga oro y amarillo",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-43.webp",
       "source": "hands/Hands. Various 2.jpg"
     },
     {
       "id": "AGUJAS-VAR-44",
-      "name": "Agujas flecha oro",
+      "name": "Tortuga oro",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-44.webp",
       "source": "hands/Hands. Various 2.jpg"
     },
     {
       "id": "AGUJAS-VAR-45",
-      "name": "Agujas copo plata",
+      "name": "Copo de nieve plata",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-45.webp",
       "source": "hands/Hands. Various 2.jpg"
     },
     {
       "id": "AGUJAS-VAR-46",
-      "name": "Agujas estrella oro",
+      "name": "Timón oro",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-46.webp",
       "source": "hands/Hands. Various 2.jpg"
     },
     {
       "id": "AGUJAS-VAR-47",
-      "name": "Agujas plata y blanco",
+      "name": "Tiburón plata",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-47.webp",
       "source": "hands/Hands. Various 2.jpg"
     },
     {
       "id": "AGUJAS-VAR-48",
-      "name": "Agujas azul",
+      "name": "Tiburón plata y azul",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-48.webp",
       "source": "hands/Hands. Various 2.jpg"
     },
     {
       "id": "AGUJAS-VAR-49",
-      "name": "Agujas naranja",
+      "name": "Tiburón plata y naranja",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-49.webp",
       "source": "hands/Hands. Various 2.jpg"
     },
     {
       "id": "AGUJAS-VAR-50",
-      "name": "Agujas verde",
+      "name": "Tiburón plata y verde",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-50.webp",
       "source": "hands/Hands. Various 2.jpg"
     },
     {
       "id": "AGUJAS-VAR-51",
-      "name": "Agujas tridente plata",
+      "name": "Tridente plata",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-51.webp",
       "source": "hands/Hands. Various 2.jpg"
     },
     {
       "id": "AGUJAS-VAR-52",
-      "name": "Agujas espada plata",
+      "name": "Tridente plata",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-52.webp",
       "source": "hands/Hands. Various 2.jpg"
     },
     {
       "id": "AGUJAS-VAR-53",
-      "name": "Agujas rayo oro",
+      "name": "Tridente oro",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-53.webp",
       "source": "hands/Hands. Various 2.jpg"
     },
     {
       "id": "AGUJAS-VAR-54",
-      "name": "Agujas flecha roja",
+      "name": "Flecha plata y rojo",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-54.webp",
       "source": "hands/Hands. Various 2.jpg"
     },
     {
       "id": "AGUJAS-VAR-55",
-      "name": "Agujas rojo y negro",
+      "name": "Flecha plata y rojo",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-55.webp",
       "source": "hands/Hands. Various 2.jpg"
     },
     {
       "id": "AGUJAS-VAR-56",
-      "name": "Agujas verde lima",
+      "name": "Flecha plata y verde",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-56.webp",
       "source": "hands/Hands. Various 2.jpg"
     },
     {
       "id": "AGUJAS-VAR-57",
-      "name": "Agujas rojo y plata",
+      "name": "Espada plata y rojo",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-57.webp",
       "source": "hands/Hands. Various 2.jpg"
     },
     {
       "id": "AGUJAS-VAR-58",
-      "name": "Agujas naranja y oro",
+      "name": "Espada oro y naranja",
       "category": "varios",
       "image": "./media/hands/AGUJAS-VAR-58.webp",
       "source": "hands/Hands. Various 2.jpg"

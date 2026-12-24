@@ -767,9 +767,14 @@ function renderModels() {
     code.textContent = model.id;
     const p = document.createElement("p");
     p.textContent = t(model.blurb);
-    const extra = document.createElement("small");
-    extra.className = "option-extra";
-    extra.textContent = "Seiko " + m.calibre + " · " + fmtMoney(m.price);
+    const extra = document.createElement("div");
+    extra.className = "model-meta";
+    const cal = document.createElement("span");
+    cal.textContent = "Seiko " + m.calibre;
+    const pr = document.createElement("span");
+    pr.className = "model-price";
+    pr.textContent = fmtMoney(m.price);
+    extra.append(cal, pr);
     card.append(img, strong, code, p, extra);
     card.addEventListener("click", () => openLightbox(index));
     els.modelGrid.append(card);
